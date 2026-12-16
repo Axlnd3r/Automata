@@ -13,6 +13,10 @@ dist
 node_modules
 types
 deployments
+# Keep the BSC testnet Ignition deployment: it is evidence and scripts read the vault address from it.
+!ignition/deployments/
+ignition/deployments/*
+!ignition/deployments/chain-97/
 tmp
 
 # files
