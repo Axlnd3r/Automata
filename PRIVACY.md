@@ -1,6 +1,6 @@
 # Privacy model
 
-Komisi Rahasia encrypts amounts. It does not hide who transacts with whom.
+Automata encrypts amounts. It does not hide who transacts with whom.
 
 ## What stays encrypted and who can decrypt it
 

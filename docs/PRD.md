@@ -1,10 +1,10 @@
-# PRD: Komisi Rahasia
+# PRD: Automata
 
 Versi 1 · 16 Desember 2026
 
 ## 1. Ringkasan
 
-Komisi Rahasia adalah vault komisi promotor di BNB Smart Chain testnet. Penyelenggara event membayar promotor per pendaftar terverifikasi dalam stablecoin. Tarif, jumlah referral, anggaran, dan payout tersimpan terenkripsi dan dihitung dengan FHE dari Zama. Hanya pihak yang berhak yang bisa membuka nilainya.
+Automata adalah vault komisi promotor di BNB Smart Chain testnet. Penyelenggara event membayar promotor per pendaftar terverifikasi dalam stablecoin. Tarif, jumlah referral, anggaran, dan payout tersimpan terenkripsi dan dihitung dengan FHE dari Zama. Hanya pihak yang berhak yang bisa membuka nilainya.
 
 | Item            | Keputusan                                                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |

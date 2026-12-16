@@ -1,4 +1,4 @@
-# TASKS: urutan eksekusi Komisi Rahasia
+# TASKS: urutan eksekusi Automata
 
 Kerjakan berurutan. Satu task per sesi agen. Task berikutnya baru dimulai setelah semua kriteria terima task sebelumnya terpenuhi dan laporannya kamu baca.
 
@@ -26,8 +26,8 @@ Tanggal penting: office hours Zama Selasa 22 Des pukul 17:00 WIB (daftar di luma
 
 **Langkah manual (kamu, sebelum memanggil agen):**
 
-1. `git clone --depth 1 https://github.com/zama-ai/fhevm-hardhat-template komisi-rahasia`
-2. `cd komisi-rahasia && rm -rf .git && git init && git add -A && git commit -m "chore: import fhevm-hardhat-template"`
+1. `git clone --depth 1 https://github.com/zama-ai/fhevm-hardhat-template Automata`
+2. `cd Automata && rm -rf .git && git init && git add -A && git commit -m "chore: import fhevm-hardhat-template"`
 3. Salin dari kit ke root repo: `AGENTS.md`, `CLAUDE.md`, `PRIVACY.md`, `.cursor/`, `docs/`, `reference/`, `.env.example`.
 4. Pastikan Node ≥ 22.23.4 (`node -v`).
 5. Pasang Zama Skills:

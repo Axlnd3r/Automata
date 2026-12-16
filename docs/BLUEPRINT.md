@@ -1,4 +1,4 @@
-# BLUEPRINT: Komisi Rahasia
+# BLUEPRINT: Automata
 
 Versi 1 · 16 Desember 2026
 
@@ -386,7 +386,7 @@ Daftar pendaftaran berisi jumlah referral per promotor dalam plaintext. Tanpa ta
 ## 9. Struktur repo
 
 ```
-komisi-rahasia/
+Automata/
 ├── AGENTS.md  CLAUDE.md  .cursor/rules/
 ├── README.md                     (Inggris, untuk juri)
 ├── PRIVACY.md                    (Inggris: apa yang terenkripsi, siapa membuka, apa yang bocor)
