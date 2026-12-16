@@ -45,7 +45,13 @@ export default defineConfig({
       chainType: 'l1',
       chainId: 97,
       url: configVariable('BSC_TESTNET_RPC_URL'),
-      accounts: [configVariable('BSC_TESTNET_PRIVATE_KEY')],
+      // Order matters: the first key deploys and organizes; scripts/e2e-testnet.ts reads all four (D-010).
+      accounts: [
+        configVariable('BSC_TESTNET_PRIVATE_KEY'),
+        configVariable('PROMOTER_A_PRIVATE_KEY'),
+        configVariable('PROMOTER_B_PRIVATE_KEY'),
+        configVariable('AUDITOR_PRIVATE_KEY'),
+      ],
     },
   },
   verify: {
