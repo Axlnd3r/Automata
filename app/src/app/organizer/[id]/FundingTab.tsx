@@ -10,6 +10,7 @@ import { confidentialTokenAbi, SUPPORTED_CHAIN_ID, TOKEN, UNDERLYING, VAULT } fr
 import { formatTokenAmount, parseTokenAmount, tokenFormatter } from "@/lib/format";
 import { useTxAction } from "@/lib/useTxAction";
 import type { TabProps } from "./CampaignManager";
+import { WithdrawPanel } from "./WithdrawPanel";
 
 // USDCMock on BSC testnet has a public mint (checked with eth_call on 2026-12-16).
 const mintAbi = parseAbi(["function mint(address to, uint256 amount)"]);
@@ -162,7 +163,7 @@ export function FundingTab({ id, campaign, account, decimals, now }: TabProps) {
       <form onSubmit={(e) => void onFund(e)} className="card flex flex-col gap-2">
         <h2 className="font-medium">2. Fund the campaign</h2>
         {closed ? (
-          <p className="text-sm text-muted">The claim window has closed, so this campaign can no longer be funded.</p>
+          <WithdrawPanel id={id} campaign={campaign} />
         ) : (
           <>
             <p className="text-sm text-muted">
