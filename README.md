@@ -4,19 +4,19 @@ Paket ini berisi PRD, blueprint teknis, aturan coding, dan urutan task untuk mem
 
 ## Isi
 
-| File | Untuk apa |
-|---|---|
-| `AGENTS.md` | Aturan wajib untuk agen: sumber kebenaran, alur kerja per task, larangan anti-slop, aturan Solidity/FHEVM, frontend, rahasia, dan format laporan |
-| `CLAUDE.md` | Penghubung untuk Claude Code; mengimpor `AGENTS.md` |
-| `.cursor/rules/komisi-rahasia.mdc` | Penghubung untuk Cursor; selalu aktif |
-| `docs/PRD.md` | Scope, user stories, kriteria terima, aturan bisnis, model privasi |
-| `docs/BLUEPRINT.md` | Versi paket, alamat terverifikasi, spesifikasi kontrak per fungsi, matriks ACL, HCU, rencana tes, frontend, API |
-| `docs/TASKS.md` | Urutan T0 sampai T10, prompt siap tempel, kriteria terima |
-| `docs/DECISIONS.md` | Keputusan teknis awal D-001 sampai D-007 |
-| `docs/EVIDENCE.md`, `docs/HCU.md` | Template bukti tx dan pengukuran biaya |
-| `PRIVACY.md` | Model privasi dalam bahasa Inggris untuk juri |
-| `reference/contracts/` | Kontrak referensi `CommissionVault.sol` dan `MockConfidentialToken.sol` |
-| `.env.example` | Daftar variabel lingkungan tanpa nilai |
+| File                               | Untuk apa                                                                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AGENTS.md`                        | Aturan wajib untuk agen: sumber kebenaran, alur kerja per task, larangan anti-slop, aturan Solidity/FHEVM, frontend, rahasia, dan format laporan |
+| `CLAUDE.md`                        | Penghubung untuk Claude Code; mengimpor `AGENTS.md`                                                                                              |
+| `.cursor/rules/komisi-rahasia.mdc` | Penghubung untuk Cursor; selalu aktif                                                                                                            |
+| `docs/PRD.md`                      | Scope, user stories, kriteria terima, aturan bisnis, model privasi                                                                               |
+| `docs/BLUEPRINT.md`                | Versi paket, alamat terverifikasi, spesifikasi kontrak per fungsi, matriks ACL, HCU, rencana tes, frontend, API                                  |
+| `docs/TASKS.md`                    | Urutan T0 sampai T10, prompt siap tempel, kriteria terima                                                                                        |
+| `docs/DECISIONS.md`                | Keputusan teknis awal D-001 sampai D-007                                                                                                         |
+| `docs/EVIDENCE.md`, `docs/HCU.md`  | Template bukti tx dan pengukuran biaya                                                                                                           |
+| `PRIVACY.md`                       | Model privasi dalam bahasa Inggris untuk juri                                                                                                    |
+| `reference/contracts/`             | Kontrak referensi `CommissionVault.sol` dan `MockConfidentialToken.sol`                                                                          |
+| `.env.example`                     | Daftar variabel lingkungan tanpa nilai                                                                                                           |
 
 ## Cara memakai hari ini
 

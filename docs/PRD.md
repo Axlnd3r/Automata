@@ -6,15 +6,15 @@ Versi 1 · 16 Desember 2026
 
 Komisi Rahasia adalah vault komisi promotor di BNB Smart Chain testnet. Penyelenggara event membayar promotor per pendaftar terverifikasi dalam stablecoin. Tarif, jumlah referral, anggaran, dan payout tersimpan terenkripsi dan dihitung dengan FHE dari Zama. Hanya pihak yang berhak yang bisa membuka nilainya.
 
-| Item | Keputusan |
-|---|---|
-| Track | Zama, "Confidential Onchain Finance", BNB Privacy Hackathon di HackQuest |
-| Hadiah | 10.000 cUSDT untuk hingga 5 pemenang (usulan 3.500 / 2.500 / 2.000 / 1.000 / 1.000) |
-| Jaringan | BSC testnet, chain ID 97 |
-| Token | cUSDCMock (ERC-7984) di `0xbD875FBC6048461f703691793049Da082CeF9e78` |
-| Tenggat resmi | 15 Jan 2027 23:59 UTC, yaitu Sabtu 16 Jan 2027 06:59 WIB |
-| Tenggat pribadi | Jumat 15 Jan 2027 23:59 WIB |
-| Prior work | Humi: vault BNB Chain yang membayar promotor per pendaftar terverifikasi. Semua komponen privasi dibangun selama window hackathon. |
+| Item            | Keputusan                                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Track           | Zama, "Confidential Onchain Finance", BNB Privacy Hackathon di HackQuest                                                           |
+| Hadiah          | 10.000 cUSDT untuk hingga 5 pemenang (usulan 3.500 / 2.500 / 2.000 / 1.000 / 1.000)                                                |
+| Jaringan        | BSC testnet, chain ID 97                                                                                                           |
+| Token           | cUSDCMock (ERC-7984) di `0xbD875FBC6048461f703691793049Da082CeF9e78`                                                               |
+| Tenggat resmi   | 15 Jan 2027 23:59 UTC, yaitu Sabtu 16 Jan 2027 06:59 WIB                                                                           |
+| Tenggat pribadi | Jumat 15 Jan 2027 23:59 WIB                                                                                                        |
+| Prior work      | Humi: vault BNB Chain yang membayar promotor per pendaftar terverifikasi. Semua komponen privasi dibangun selama window hackathon. |
 
 Pitch untuk juri: "Pay promoters per verified signup in stablecoins. Rates, earnings and payouts stay encrypted onchain, computed with FHE, and only the right people can decrypt."
 
@@ -22,55 +22,55 @@ Pitch untuk juri: "Pay promoters per verified signup in stablecoins. Rates, earn
 
 Di BSC, setiap payout stablecoin terbaca oleh siapa pun. Penyelenggara yang membayar promotor per hasil membocorkan tarif tiap promotor, performa tiap promotor, dan total anggaran pemasaran. Promotor membocorkan pendapatannya. Alternatif yang ada belum menjawab masalah ini:
 
-| Alternatif | Kekurangan |
-|---|---|
-| Transfer bank manual | Lambat, tidak otomatis per pendaftar, mahal lintas negara |
-| Payout on-chain publik (Humi hari ini) | Semua tarif dan pendapatan terbaca di explorer |
-| Privacy Pools v2 di BNB | Tanpa viewing key untuk auditor, tanpa perhitungan komisi |
-| Stealth address (Fluidkey) | Nominal tetap terlihat |
+| Alternatif                             | Kekurangan                                                |
+| -------------------------------------- | --------------------------------------------------------- |
+| Transfer bank manual                   | Lambat, tidak otomatis per pendaftar, mahal lintas negara |
+| Payout on-chain publik (Humi hari ini) | Semua tarif dan pendapatan terbaca di explorer            |
+| Privacy Pools v2 di BNB                | Tanpa viewing key untuk auditor, tanpa perhitungan komisi |
+| Stealth address (Fluidkey)             | Nominal tetap terlihat                                    |
 
 ## 3. Pengguna dan peran
 
-| Peran | Kebutuhan | Yang boleh dibuka |
-|---|---|---|
-| Penyelenggara (organizer) | Membayar per pendaftar terverifikasi tanpa membuka tarif dan anggaran | Semua nilai di kampanyenya |
-| Promotor | Dibayar otomatis tanpa pendapatannya dipamerkan | Tarif, referral, dan komisinya sendiri |
-| Auditor | Memastikan dana terpakai sesuai anggaran | Total; rincian per promotor hanya dengan cakupan penuh |
-| Verifier | Mencatat referral terverifikasi per epoch | Hanya angka yang ia kirim. Di MVP, verifier adalah penyelenggara. |
-| Publik | Tidak ada | Alamat, waktu, jumlah promotor, handle terenkripsi |
+| Peran                     | Kebutuhan                                                             | Yang boleh dibuka                                                 |
+| ------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Penyelenggara (organizer) | Membayar per pendaftar terverifikasi tanpa membuka tarif dan anggaran | Semua nilai di kampanyenya                                        |
+| Promotor                  | Dibayar otomatis tanpa pendapatannya dipamerkan                       | Tarif, referral, dan komisinya sendiri                            |
+| Auditor                   | Memastikan dana terpakai sesuai anggaran                              | Total; rincian per promotor hanya dengan cakupan penuh            |
+| Verifier                  | Mencatat referral terverifikasi per epoch                             | Hanya angka yang ia kirim. Di MVP, verifier adalah penyelenggara. |
+| Publik                    | Tidak ada                                                             | Alamat, waktu, jumlah promotor, handle terenkripsi                |
 
 ## 4. Scope
 
 ### P0: wajib untuk submission
 
-| ID | Kebutuhan | Kriteria terima |
-|---|---|---|
-| F1 | Penyelenggara membuat kampanye: verifier, tenggat referral, tenggat klaim | Kampanye punya ID; event tanpa nilai sensitif; tenggat tidak valid ditolak |
-| F2 | Penyelenggara menambah promotor dengan tarif yang dienkripsi di browser | Tarif tersimpan sebagai `euint64`; hanya penyelenggara, promotor ybs, dan auditor penuh yang bisa membukanya |
-| F3 | Penyelenggara mendanai kampanye dengan transfer cUSDCMock terenkripsi | Anggaran bertambah sebesar jumlah yang benar-benar berpindah |
-| F4 | Verifier mencatat referral per epoch untuk SEMUA promotor dalam satu transaksi | Nol terenkripsi untuk yang tidak dapat; epoch naik ketat |
-| F5 | Promotor membuka tarif, referral, dan komisinya | Angka tampil setelah tanda tangan; promotor lain gagal membukanya |
-| F6 | Promotor mengklaim komisi | Kontrak menghitung tarif × referral; bayar penuh jika anggaran cukup, nol jika tidak; hak promotor tetap utuh saat bayar nol |
-| F7 | Penyelenggara memberi akses auditor, cakupan agregat atau penuh | Auditor agregat membuka total; auditor penuh juga membuka rincian |
-| F8 | Web app tiga peran plus panel Tampilan publik | Juri menjalankan alur tanpa instalasi selain dompet |
-| F9 | Tes kontrak dan skrip deploy | Tes lulus di mock; alamat dan tx hash di `EVIDENCE.md` |
+| ID  | Kebutuhan                                                                      | Kriteria terima                                                                                                              |
+| --- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| F1  | Penyelenggara membuat kampanye: verifier, tenggat referral, tenggat klaim      | Kampanye punya ID; event tanpa nilai sensitif; tenggat tidak valid ditolak                                                   |
+| F2  | Penyelenggara menambah promotor dengan tarif yang dienkripsi di browser        | Tarif tersimpan sebagai `euint64`; hanya penyelenggara, promotor ybs, dan auditor penuh yang bisa membukanya                 |
+| F3  | Penyelenggara mendanai kampanye dengan transfer cUSDCMock terenkripsi          | Anggaran bertambah sebesar jumlah yang benar-benar berpindah                                                                 |
+| F4  | Verifier mencatat referral per epoch untuk SEMUA promotor dalam satu transaksi | Nol terenkripsi untuk yang tidak dapat; epoch naik ketat                                                                     |
+| F5  | Promotor membuka tarif, referral, dan komisinya                                | Angka tampil setelah tanda tangan; promotor lain gagal membukanya                                                            |
+| F6  | Promotor mengklaim komisi                                                      | Kontrak menghitung tarif × referral; bayar penuh jika anggaran cukup, nol jika tidak; hak promotor tetap utuh saat bayar nol |
+| F7  | Penyelenggara memberi akses auditor, cakupan agregat atau penuh                | Auditor agregat membuka total; auditor penuh juga membuka rincian                                                            |
+| F8  | Web app tiga peran plus panel Tampilan publik                                  | Juri menjalankan alur tanpa instalasi selain dompet                                                                          |
+| F9  | Tes kontrak dan skrip deploy                                                   | Tes lulus di mock; alamat dan tx hash di `EVIDENCE.md`                                                                       |
 
 ### P1: hanya setelah P0 stabil
 
-| ID | Kebutuhan | Kriteria terima |
-|---|---|---|
-| F10 | Penyelenggara menarik sisa anggaran setelah tenggat klaim | Ditolak sebelum tenggat; hanya sekali |
-| F11 | Halaman pendaftaran event tiruan dengan link referral | Pendaftaran berlabel Mock; tanpa data pribadi asli |
-| F12 | Ronde payout serentak oleh penyelenggara | Semua promotor dibayar dalam satu ronde, termasuk yang nol |
-| F13 | Ekspor laporan audit | Ringkasan dengan tx hash, tanpa nilai di luar izin auditor |
+| ID  | Kebutuhan                                                 | Kriteria terima                                            |
+| --- | --------------------------------------------------------- | ---------------------------------------------------------- |
+| F10 | Penyelenggara menarik sisa anggaran setelah tenggat klaim | Ditolak sebelum tenggat; hanya sekali                      |
+| F11 | Halaman pendaftaran event tiruan dengan link referral     | Pendaftaran berlabel Mock; tanpa data pribadi asli         |
+| F12 | Ronde payout serentak oleh penyelenggara                  | Semua promotor dibayar dalam satu ronde, termasuk yang nol |
+| F13 | Ekspor laporan audit                                      | Ringkasan dengan tx hash, tanpa nilai di luar izin auditor |
 
 ### P2: roadmap setelah hackathon
 
-| ID | Kebutuhan |
-|---|---|
-| F14 | Tarif bertingkat, bonus setelah N referral, dihitung terenkripsi |
+| ID  | Kebutuhan                                                                    |
+| --- | ---------------------------------------------------------------------------- |
+| F14 | Tarif bertingkat, bonus setelah N referral, dihitung terenkripsi             |
 | F15 | Integrasi Humi sungguhan dan attestation bertanda tangan dari platform tiket |
-| F16 | Multi-token dan wrapper ERC-7984 resmi di jaringan produksi |
+| F16 | Multi-token dan wrapper ERC-7984 resmi di jaringan produksi                  |
 
 ### Non-tujuan
 
@@ -108,15 +108,15 @@ Di BSC, setiap payout stablecoin terbaca oleh siapa pun. Penyelenggara yang memb
 
 FHE menyembunyikan nominal. FHE tidak menyembunyikan siapa bertransaksi dengan siapa.
 
-| Data | Bentuk on-chain | Yang bisa membuka |
-|---|---|---|
-| Tarif per promotor | `euint64` | Penyelenggara, promotor ybs, auditor penuh |
-| Referral tertunda per promotor | `euint32` | Penyelenggara, promotor ybs, auditor penuh |
-| Total dibayar per promotor | `euint64` | Penyelenggara, promotor ybs, auditor penuh |
-| Anggaran, total masuk, total dibayar | `euint64` | Penyelenggara, auditor |
-| Saldo cUSDCMock | `euint64` di kontrak token | Pemilik saldo |
-| Alamat, waktu, jumlah promotor | Publik | Semua orang |
-| Pendaftar dan pemetaannya ke promotor | Off-chain, Redis | Penyelenggara sebagai verifier |
+| Data                                  | Bentuk on-chain            | Yang bisa membuka                          |
+| ------------------------------------- | -------------------------- | ------------------------------------------ |
+| Tarif per promotor                    | `euint64`                  | Penyelenggara, promotor ybs, auditor penuh |
+| Referral tertunda per promotor        | `euint32`                  | Penyelenggara, promotor ybs, auditor penuh |
+| Total dibayar per promotor            | `euint64`                  | Penyelenggara, promotor ybs, auditor penuh |
+| Anggaran, total masuk, total dibayar  | `euint64`                  | Penyelenggara, auditor                     |
+| Saldo cUSDCMock                       | `euint64` di kontrak token | Pemilik saldo                              |
+| Alamat, waktu, jumlah promotor        | Publik                     | Semua orang                                |
+| Pendaftar dan pemetaannya ke promotor | Off-chain, Redis           | Penyelenggara sebagai verifier             |
 
 Kebocoran yang diketahui: wrap dan unwrap memperlihatkan jumlah; transaksi klaim memperlihatkan siapa yang mengklaim; alamat promotor publik; total kampanye dengan sedikit promotor bisa mengisyaratkan nilai per orang. Asumsi kepercayaan: dekripsi Zama butuh ambang node KMS, verifier dipercaya mencatat referral dengan jujur, dan penyelenggara melihat semua nilai kampanyenya.
 
@@ -132,13 +132,13 @@ Kebocoran yang diketahui: wrap dan unwrap memperlihatkan jumlah; transaksi klaim
 
 ## 8. Metrik keberhasilan
 
-| Metrik | Target |
-|---|---|
+| Metrik                    | Target                                          |
+| ------------------------- | ----------------------------------------------- |
 | Alur penuh di BSC testnet | Semua langkah P0 punya tx hash di `EVIDENCE.md` |
-| Waktu setup kampanye | Di bawah 5 menit, diuji 3 admin komunitas |
-| Latensi buka nilai | Diukur dan dilaporkan |
-| Tes kontrak | Semua kasus di BLUEPRINT bagian 5 lulus |
-| Hasil hackathon | Lima besar track Zama |
+| Waktu setup kampanye      | Di bawah 5 menit, diuji 3 admin komunitas       |
+| Latensi buka nilai        | Diukur dan dilaporkan                           |
+| Tes kontrak               | Semua kasus di BLUEPRINT bagian 5 lulus         |
+| Hasil hackathon           | Lima besar track Zama                           |
 
 ## 9. Kendala dari aturan track
 
