@@ -38,7 +38,7 @@ export function AuditorTab({ id, campaign }: TabProps) {
         args: [id, auditor, full],
         chainId: SUPPORTED_CHAIN_ID,
       });
-    });
+    }, { log: { kind: "grantAuditor", campaignId: id } });
   }
 
   return (

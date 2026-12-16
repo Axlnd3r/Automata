@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import type { Address, Hex } from "viem";
+import { HttpError } from "./http";
+import { memoryStore } from "./memoryStore.test-helper";
+import {
+  allowRequest,
+  appendActivity,
+  cleanDisplayName,
+  consumeNonce,
+  createRegistration,
+  issueNonce,
+  listActivity,
+  listRegistrations,
+  markBatched,
+  verifyRegistrations,
+} from "./registrations";
+
+const A = "0x00000000000000000000000000000000000000aA" as Address;
+const ID = 1n;
+
+async function seed(count: number) {
+  const store = memoryStore();
+  const regs = [];
+  for (let i = 0; i < count; i++) regs.push(await createRegistration(store, ID, A, `Guest ${i}`, 1_000 + i));
+  return { store, ids: regs.map((r) => r.id) };
+}
+
+describe("registration lifecycle", () => {
+  it("creates pending registrations without personal data beyond the display name", async () => {
+    const { store } = await seed(1);
+    const [reg] = await listRegistrations(store, ID);
+    expect(reg.status).toBe("pending");
+    expect(Object.keys(reg).sort()).toEqual(["createdAt", "displayName", "id", "promoter", "status"]);
+  });
+
+  it("moves pending to verified to batched with the epoch", async () => {
+    const { store, ids } = await seed(2);
+    await verifyRegistrations(store, ID, ids);
+    const batched = await markBatched(store, ID, ids, 1);
+    expect(batched.map((r) => [r.status, r.epoch])).toEqual([
+      ["batched", 1],
+      ["batched", 1],
+    ]);
+  });
+
+  it("rejects verifying a registration twice", async () => {
+    const { store, ids } = await seed(1);
+    await verifyRegistrations(store, ID, ids);
+    await expect(verifyRegistrations(store, ID, ids)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it("puts a registration in only one batch", async () => {
+    const { store, ids } = await seed(2);
+    await verifyRegistrations(store, ID, ids);
+    await markBatched(store, ID, [ids[0]], 1);
+    await expect(markBatched(store, ID, [ids[0]], 2)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it("rejects recording the same epoch twice", async () => {
+    const { store, ids } = await seed(2);
+    await verifyRegistrations(store, ID, ids);
+    await markBatched(store, ID, [ids[0]], 1);
+    await expect(markBatched(store, ID, [ids[1]], 1)).rejects.toThrow("Epoch 1 has already been recorded.");
+  });
+
+  it("rejects batching pending registrations and unknown IDs", async () => {
+    const { store, ids } = await seed(1);
+    await expect(markBatched(store, ID, ids, 1)).rejects.toBeInstanceOf(HttpError);
+    await expect(verifyRegistrations(store, ID, ["missing"])).rejects.toThrow("does not exist");
+  });
+
+  it("keeps campaigns separate", async () => {
+    const { store } = await seed(1);
+    expect(await listRegistrations(store, 2n)).toEqual([]);
+  });
+});
+
+describe("cleanDisplayName", () => {
+  it("trims and accepts 1 to 40 characters", () => {
+    expect(cleanDisplayName("  Rina ")).toBe("Rina");
+  });
+
+  it("rejects empty, too long, non-string and control characters", () => {
+    for (const input of ["", "   ", "x".repeat(41), 42, "a\u0000b", "a‮b"]) {
+      expect(() => cleanDisplayName(input)).toThrow(HttpError);
+    }
+  });
+});
+
+describe("nonces", () => {
+  it("accepts a nonce once", async () => {
+    const store = memoryStore();
+    const nonce = await issueNonce(store, A);
+    expect(nonce).toMatch(/^[0-9a-f]{32}$/);
+    expect(await consumeNonce(store, A, nonce)).toBe(true);
+    expect(await consumeNonce(store, A, nonce)).toBe(false);
+  });
+
+  it("deletes the nonce after a wrong guess", async () => {
+    const store = memoryStore();
+    const nonce = await issueNonce(store, A);
+    expect(await consumeNonce(store, A, "0".repeat(32))).toBe(false);
+    expect(await consumeNonce(store, A, nonce)).toBe(false);
+  });
+});
+
+describe("activity log", () => {
+  it("logs each transaction once, newest first", async () => {
+    const store = memoryStore();
+    const tx = (n: number) => `0x${n.toString(16).padStart(64, "0")}` as Hex;
+    expect(await appendActivity(store, ID, { kind: "createCampaign", txHash: tx(1), at: 1 })).toBe(true);
+    expect(await appendActivity(store, ID, { kind: "fund", txHash: tx(2), at: 2 })).toBe(true);
+    expect(await appendActivity(store, ID, { kind: "fund", txHash: tx(2), at: 2 })).toBe(false);
+    expect((await listActivity(store, ID)).map((a) => a.kind)).toEqual(["fund", "createCampaign"]);
+  });
+});
+
+describe("allowRequest", () => {
+  it("allows up to the limit in a window", async () => {
+    const store = memoryStore();
+    const results = [];
+    for (let i = 0; i < 4; i++) results.push(await allowRequest(store, "register", "1.2.3.4", 3, 60));
+    expect(results).toEqual([true, true, true, false]);
+  });
+});

@@ -89,7 +89,7 @@ export function FundingTab({ id, campaign, account, decimals, now }: TabProps) {
       // The SDK sends the USDCMock approval first when the allowance is too low.
       const result = await shield.mutateAsync({ amount, approvalStrategy: "exact" });
       return result.txHash;
-    });
+    }, { log: { kind: "shield", campaignId: id } });
     if (receipt) setPublicAmounts((list) => [...list, amount]);
   }
 
@@ -120,7 +120,7 @@ export function FundingTab({ id, campaign, account, decimals, now }: TabProps) {
         args: [VAULT, encryptedValues[0], inputProof, encodeAbiParameters([{ type: "uint256" }], [id])],
         chainId: SUPPORTED_CHAIN_ID,
       });
-    });
+    }, { log: { kind: "fund", campaignId: id } });
   }
 
   return (

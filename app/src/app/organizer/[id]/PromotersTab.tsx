@@ -119,7 +119,7 @@ export function PromotersTab({ id, campaign, promoters, account, decimals, now }
         args: [id, result.promoters, [...encryptedValues], inputProof],
         chainId: SUPPORTED_CHAIN_ID,
       });
-    });
+    }, { log: { kind: "addPromoters", campaignId: id } });
     if (receipt) setRows([EMPTY_ROW]);
   }
 

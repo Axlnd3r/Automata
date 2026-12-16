@@ -9,9 +9,11 @@ import { RequireWallet } from "@/components/RequireWallet";
 import { useCampaign, useNowSeconds, useTokenDecimals, type CampaignInfo } from "@/lib/campaign";
 import { describeError } from "@/lib/errors";
 import { parseCampaignId, tokenFormatter } from "@/lib/format";
+import { ActivityList } from "@/components/ActivityList";
 import { AuditorTab } from "./AuditorTab";
 import { FundingTab } from "./FundingTab";
 import { PromotersTab } from "./PromotersTab";
+import { VerifierTab } from "./VerifierTab";
 
 export interface TabProps {
   id: bigint;
@@ -22,28 +24,35 @@ export interface TabProps {
   now: bigint | undefined;
 }
 
-const ORGANIZER_TABS = [
-  { key: "promoters", label: "Promoters", Component: PromotersTab },
-  { key: "funding", label: "Funding", Component: FundingTab },
-  { key: "auditor", label: "Auditor", Component: AuditorTab },
+function ActivityTab({ id }: TabProps) {
+  return <ActivityList campaignId={id} />;
+}
+
+const TABS = [
+  { key: "promoters", label: "Promoters", Component: PromotersTab, organizerOnly: true },
+  { key: "funding", label: "Funding", Component: FundingTab, organizerOnly: true },
+  { key: "verifier", label: "Verifier", Component: VerifierTab, organizerOnly: false },
+  { key: "auditor", label: "Auditor", Component: AuditorTab, organizerOnly: true },
+  { key: "activity", label: "Activity", Component: ActivityTab, organizerOnly: false },
 ] as const;
 
-type TabKey = (typeof ORGANIZER_TABS)[number]["key"];
+type TabKey = (typeof TABS)[number]["key"];
 
 function Manager({ id, account }: { id: bigint; account: Address }) {
   const { campaign, totals, promoters, notFound, isLoading, error } = useCampaign(id);
   const decimals = useTokenDecimals();
   const now = useNowSeconds();
-  const [tab, setTab] = useState<TabKey>("promoters");
+  const [tab, setTab] = useState<TabKey>();
 
   if (notFound) return <p className="text-sm text-danger">Campaign #{id.toString()} does not exist.</p>;
   if (error) return <p className="text-sm text-danger">{describeError(error, "Could not load the campaign.")}</p>;
   if (isLoading || !campaign || !promoters) return <p className="text-sm text-muted">Loading campaign…</p>;
 
   const isOrganizer = campaign.organizer === account;
+  const isVerifier = campaign.verifier === account;
   const format = tokenFormatter(decimals);
 
-  if (!isOrganizer) {
+  if (!isOrganizer && !isVerifier) {
     return (
       <>
         <CampaignSummary campaign={campaign} promoterCount={promoters.length} />
@@ -58,14 +67,20 @@ function Manager({ id, account }: { id: bigint; account: Address }) {
     );
   }
 
-  const active = ORGANIZER_TABS.find((t) => t.key === tab) ?? ORGANIZER_TABS[0];
+  const tabs = TABS.filter((t) => isOrganizer || !t.organizerOnly);
+  const active = tabs.find((t) => t.key === tab) ?? tabs[0];
   const props: TabProps = { id, campaign, promoters, account, decimals, now };
 
   return (
     <>
-      <CampaignSummary campaign={campaign} promoterCount={promoters.length} totals={totals} format={format} />
+      <CampaignSummary
+        campaign={campaign}
+        promoterCount={promoters.length}
+        totals={isOrganizer ? totals : undefined}
+        format={format}
+      />
       <div role="tablist" aria-label="Campaign sections" className="flex flex-wrap gap-1 border-b border-line">
-        {ORGANIZER_TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.key}
             type="button"

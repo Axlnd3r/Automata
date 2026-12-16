@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { getAddress, isAddress, parseEventLogs, type Address } from "viem";
+import { getAddress, isAddress, parseEventLogs, type Address, type TransactionReceipt } from "viem";
 import { useWriteContract } from "wagmi";
 import { ActionStatus } from "@/components/ActionStatus";
 import { commissionVaultAbi, SUPPORTED_CHAIN_ID, VAULT } from "@/lib/contracts";
@@ -29,6 +29,11 @@ function validate(account: Address, verifierInput: string, referral: string, cla
   if (referralDeadline * 1000n <= BigInt(Date.now())) return "The referral deadline must be in the future.";
   if (claimDeadline <= referralDeadline) return "The claim deadline must be after the referral deadline.";
   return { verifier: verifierText ? getAddress(verifierText) : account, referralDeadline, claimDeadline };
+}
+
+function createdId(receipt: TransactionReceipt): bigint | undefined {
+  const [created] = parseEventLogs({ abi: commissionVaultAbi, logs: receipt.logs, eventName: "CampaignCreated" });
+  return created?.args.id;
 }
 
 export function CreateCampaignForm({ account }: { account: Address }) {
@@ -62,9 +67,12 @@ export function CreateCampaignForm({ account }: { account: Address }) {
           chainId: SUPPORTED_CHAIN_ID,
         });
       },
-      (receipt) => {
-        const [created] = parseEventLogs({ abi: commissionVaultAbi, logs: receipt.logs, eventName: "CampaignCreated" });
-        if (created) router.push(`/organizer/${created.args.id}`);
+      {
+        log: { kind: "createCampaign", campaignId: createdId },
+        onConfirmed: (receipt) => {
+          const id = createdId(receipt);
+          if (id !== undefined) router.push(`/organizer/${id}`);
+        },
       },
     );
   }

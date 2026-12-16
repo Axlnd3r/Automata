@@ -36,9 +36,12 @@ export function ActionStatus({ state, doneMessage }: { state: ActionState; doneM
       );
     case "done":
       return (
-        <p className="text-sm text-accent" role="status">
-          {doneMessage} <TxLink hash={state.hash} />
-        </p>
+        <div role="status">
+          <p className="text-sm text-accent">
+            {doneMessage} <TxLink hash={state.hash} />
+          </p>
+          {state.note && <p className="text-xs text-warning">{state.note}</p>}
+        </div>
       );
     case "error":
       return (
