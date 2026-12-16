@@ -30,10 +30,40 @@ export function parseTokenAmount(input: string, decimals: number): bigint {
   return BigInt(whole) * 10n ** BigInt(decimals) + BigInt(fraction.padEnd(decimals, "0") || "0");
 }
 
+/** Formatter for cUSDCMock amounts; shows base units until the token's decimals have loaded. */
+export function tokenFormatter(decimals: number | undefined): (amount: bigint) => string {
+  return (amount) =>
+    decimals === undefined ? `${amount.toString()} base units` : `${formatTokenAmount(amount, decimals)} cUSDCMock`;
+}
+
+/** Parses a route segment into a campaign ID (a positive integer), or undefined. */
+export function parseCampaignId(segment: string | string[] | undefined): bigint | undefined {
+  if (typeof segment !== "string" || !/^[1-9]\d{0,17}$/.test(segment)) return undefined;
+  return BigInt(segment);
+}
+
 /** Shortens a hex string to its first 4 and last 4 hex digits: 0x1a2b…9f0e. */
 export function shortHex(value: string): string {
   if (value.length <= 12) return value;
   return `${value.slice(0, 6)}…${value.slice(-4)}`;
+}
+
+/** Formats Unix seconds as a date and time in the viewer's locale and time zone. */
+export function formatDateTime(seconds: bigint): string {
+  return new Date(Number(seconds) * 1000).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+/**
+ * Converts the value of an `<input type="datetime-local">` (local time, e.g. "2026-12-20T18:00")
+ * to Unix seconds.
+ */
+export function parseDateTimeLocal(value: string): bigint {
+  const ms = new Date(value).getTime();
+  if (!value || Number.isNaN(ms)) throw new Error("Pick a date and time.");
+  return BigInt(Math.floor(ms / 1000));
 }
 
 const ZERO_HANDLE = /^0x0{64}$/i;

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatTokenAmount, isZeroHandle, parseTokenAmount, shortHex } from "./format";
+import {
+  formatTokenAmount,
+  isZeroHandle,
+  parseCampaignId,
+  parseDateTimeLocal,
+  parseTokenAmount,
+  shortHex,
+  tokenFormatter,
+} from "./format";
 
 describe("formatTokenAmount", () => {
   it("formats 6-decimal base units with two fraction digits", () => {
@@ -55,6 +63,38 @@ describe("shortHex", () => {
 
   it("leaves short values unchanged", () => {
     expect(shortHex("0x1234")).toBe("0x1234");
+  });
+});
+
+describe("parseDateTimeLocal", () => {
+  it("converts a local date and time to Unix seconds", () => {
+    const expected = BigInt(Math.floor(new Date("2026-12-20T18:00").getTime() / 1000));
+    expect(parseDateTimeLocal("2026-12-20T18:00")).toBe(expected);
+  });
+
+  it("rejects empty and invalid values", () => {
+    expect(() => parseDateTimeLocal("")).toThrow("Pick a date and time.");
+    expect(() => parseDateTimeLocal("not a date")).toThrow("Pick a date and time.");
+  });
+});
+
+describe("parseCampaignId", () => {
+  it("accepts positive integers", () => {
+    expect(parseCampaignId("1")).toBe(1n);
+    expect(parseCampaignId("42")).toBe(42n);
+  });
+
+  it("rejects zero, signs, decimals, arrays and missing values", () => {
+    for (const segment of ["0", "-1", "01", "1.5", "abc", "", undefined, ["1"]]) {
+      expect(parseCampaignId(segment)).toBeUndefined();
+    }
+  });
+});
+
+describe("tokenFormatter", () => {
+  it("formats with the token decimals once known", () => {
+    expect(tokenFormatter(6)(2_500_000n)).toBe("2.50 cUSDCMock");
+    expect(tokenFormatter(undefined)(5n)).toBe("5 base units");
   });
 });
 
