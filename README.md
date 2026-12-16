@@ -1,42 +1,127 @@
-# Kit vibecoding Automata
+# Automata
 
-Paket ini berisi PRD, blueprint teknis, aturan coding, dan urutan task untuk membangun Automata dengan tools vibecoding. Mulai dari logika smart contract hari ini, lalu frontend sampai submission 15 Januari 2027.
+Pay promoters per verified signup in stablecoins. Rates, earnings and payouts stay encrypted onchain, computed with FHE, and only the right people can decrypt them.
 
-## Isi
+Built for the Zama track ("Confidential Onchain Finance") of the BNB Privacy Hackathon on HackQuest. Runs on BSC testnet (chain ID 97) with Zama FHEVM and the ERC-7984 token cUSDCMock.
 
-| File                              | Untuk apa                                                                                                                                        |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `AGENTS.md`                       | Aturan wajib untuk agen: sumber kebenaran, alur kerja per task, larangan anti-slop, aturan Solidity/FHEVM, frontend, rahasia, dan format laporan |
-| `CLAUDE.md`                       | Penghubung untuk Claude Code; mengimpor `AGENTS.md`                                                                                              |
-| `.cursor/rules/automata.mdc`      | Penghubung untuk Cursor; selalu aktif                                                                                                            |
-| `docs/PRD.md`                     | Scope, user stories, kriteria terima, aturan bisnis, model privasi                                                                               |
-| `docs/BLUEPRINT.md`               | Versi paket, alamat terverifikasi, spesifikasi kontrak per fungsi, matriks ACL, HCU, rencana tes, frontend, API                                  |
-| `docs/TASKS.md`                   | Urutan T0 sampai T10, prompt siap tempel, kriteria terima                                                                                        |
-| `docs/DECISIONS.md`               | Keputusan teknis awal D-001 sampai D-007                                                                                                         |
-| `docs/EVIDENCE.md`, `docs/HCU.md` | Template bukti tx dan pengukuran biaya                                                                                                           |
-| `PRIVACY.md`                      | Model privasi dalam bahasa Inggris untuk juri                                                                                                    |
-| `reference/contracts/`            | Kontrak referensi `CommissionVault.sol` dan `MockConfidentialToken.sol`                                                                          |
-| `.env.example`                    | Daftar variabel lingkungan tanpa nilai                                                                                                           |
+**Amounts are encrypted. Addresses and timing are public.**
 
-## Cara memakai hari ini
+## The problem
 
-1. Ikuti langkah manual T0 di `docs/TASKS.md`: clone template resmi Zama, salin isi kit ke root repo, pasang Zama Skills.
-2. Buka repo di tools vibecoding. Cursor membaca `.cursor/rules/`, Claude Code membaca `CLAUDE.md`, tools lain membaca `AGENTS.md`. Jika tools-mu tidak membaca file aturan otomatis, tempel isi `AGENTS.md` sekali di awal sesi.
-3. Tempel prompt T0. Baca laporannya. Cek kriteria terima sendiri sebelum lanjut.
-4. Ulangi untuk T1 dan T2. Target hari ini: kontrak dan 21 tes lulus.
-5. Satu task per sesi. Jika agen menyimpang dari aturan, hentikan dan minta ia membaca ulang bagian `AGENTS.md` yang dilanggar.
+On BSC every stablecoin payout can be read by anyone. An event organizer who pays promoters per result publishes each promoter's rate, each promoter's performance and the whole marketing budget. Every promoter publishes their income. It is like pinning every payslip to a public notice board.
 
-## Yang sudah diverifikasi dan yang belum
+## The solution
 
-Sudah dicek pada 16 Desember 2026:
+Automata is a commission vault. The organizer funds a campaign and registers promoters with rates that are encrypted in the browser. A verifier records verified signups per promoter as one encrypted vector per epoch. When a promoter claims, the contract multiplies the encrypted rate by the encrypted signup count, compares the result with the encrypted budget, and pays in full or pays zero, without anyone seeing the numbers. Each party can decrypt only the values the contract has shared with them.
 
-- Zama protocol registry mencatat kontrak host FHEVM (ACL, executor, verifier) dan cUSDCMock di BSC testnet.
-- `@fhevm/solidity@0.14.9` punya `ZamaBscConfig` dengan alamat BSC testnet yang sama dengan registry. Versi `latest` 0.13.4 belum punya.
-- `@zama-fhe/sdk@3.9.2` punya preset chain `bscTestnet`.
-- Kontrak referensi lolos kompilasi solc 0.8.27 dengan `@fhevm/solidity` 0.14.9, `@openzeppelin/confidential-contracts` 0.5.3, dan `@openzeppelin/contracts` 5.6.1, tanpa error dan tanpa warning.
+## Where FHE does the work
 
-Belum dicek, dan menjadi tugas T2 dan T3:
+| Step                    | What the contract computes on encrypted values                                                               | Why it has to stay encrypted                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Add promoters           | Stores each rate, capped at 100 tokens with `FHE.min`                                                        | Rates are commercial terms promoters should not see from each other |
+| Fund                    | Adds the amount the token actually moved to the budget                                                       | The budget reveals marketing spend                                  |
+| Record a batch          | Adds one capped count to every promoter, zeros included                                                      | A batch must not show who brought signups                           |
+| Claim                   | `owed = rate × pending`; `pay = owed ≤ budget ? owed : 0` with `FHE.select`; credits what the token returned | The payout reveals both rate and performance                        |
+| Grant auditor           | Shares totals, or also every promoter's values, through the ACL                                              | Auditors see only the scope they were given                         |
+| Withdraw after deadline | Returns the encrypted remainder to the organizer                                                             | The leftover budget reveals total spend                             |
 
-- Perilaku kontrak saat dijalankan (tes di mock FHEVM).
-- Transaksi dan dekripsi nyata di BSC testnet.
-- Cara mendapat USDCMock di BSC testnet.
+No `if`, `require` or `revert` depends on an encrypted value. Reverts check only public conditions: caller, deadlines, epoch and array lengths.
+
+Why FHE and not zero-knowledge proofs: the budget is shared state that many promoters draw from. With ZK, someone would have to know every rate, count and the budget to produce the proofs. With FHE, nobody needs to see them for the contract to compute the payout.
+
+## What is encrypted, what is public
+
+See [PRIVACY.md](PRIVACY.md) for the full model, the known leaks and the trust assumptions.
+
+| Encrypted (who can decrypt)                                                              | Public                                                  |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Rate, pending signups, paid amount per promoter (organizer, that promoter, full auditor) | Organizer, verifier, auditor and promoter addresses     |
+| Budget, total funded, total paid (organizer, auditor)                                    | Transaction times and which function was called         |
+| cUSDCMock balances (owner)                                                               | Number of promoters, last epoch, which promoter claimed |
+
+## Try it
+
+You need a browser wallet (for example MetaMask) on BSC testnet with a little tBNB from BNB Chain's official testnet faucet. Test USDCMock is minted from the app.
+
+1. **Organizer.** Open _Organizer_, connect, and create a campaign with two deadlines.
+2. **Promoters.** In the _Promoters_ tab add two or more promoter addresses with different rates. The rates are encrypted before they leave the browser.
+3. **Funding.** In the _Funding_ tab get test USDCMock, shield some of it into cUSDCMock (this step is public), then fund the campaign with an encrypted transfer. Reveal the budget to check it.
+4. **Signups.** As a promoter, open _Promoter_, copy the referral link and open it in another browser. Register with a nickname. This is a labelled mock event page.
+5. **Verifier.** Back in the campaign, open _Verifier_, load registrations, verify them and send the batch. The counts are encrypted as one input.
+6. **Claim.** As the promoter, reveal your values and claim. The app tells you whether you were paid or whether the budget could not cover the claim.
+7. **Auditor.** Grant aggregate or full access to a third wallet and open _Auditor_ with it.
+8. **Public view.** Open _Public view_ without a wallet. It shows exactly what BSC testnet exposes, what an observer can and cannot infer, and lets you ask the Zama ACL whether an address may decrypt a value.
+
+## Status
+
+| Part                                                          | State                                                                                               |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Contract `CommissionVault`                                    | Complete. 21 tests (C1 to C21) pass on the Hardhat FHEVM mock                                       |
+| Web app (organizer, verifier, promoter, auditor, public view) | Complete. Lint, typecheck, 52 unit tests and production build pass                                  |
+| Deployment to BSC testnet                                     | Not yet. The vault address and transaction evidence will be in [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| Live demo URL                                                 | Not yet                                                                                             |
+
+Mock tests compute in cleartext, so they do not prove behaviour on BSC testnet. The testnet run is a separate step with its own evidence.
+
+## Contracts on BSC testnet
+
+| Contract                                  | Address                                      |
+| ----------------------------------------- | -------------------------------------------- |
+| CommissionVault                           | Not deployed yet                             |
+| cUSDCMock (ERC-7984, deployed by Zama)    | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
+| USDCMock (ERC-20 underlying, public mint) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
+
+Zama protocol contracts (ACL, coprocessor, KMS verifier) come from `ZamaBscConfig` in `@fhevm/solidity` and from the `bscTestnet` preset in `@zama-fhe/sdk`. They are not hardcoded.
+
+## Run it locally
+
+Requires Node.js 22.23.4 or newer.
+
+```sh
+# Contracts
+npm install
+npm run compile
+npm test                 # 21 tests on the FHEVM mock
+npm run lint
+
+# Web app
+cd app
+npm install
+cp ../.env.example .env.local   # keep only the NEXT_PUBLIC_* and UPSTASH_* lines and fill them in
+npm run dev
+npm test && npm run typecheck && npm run lint && npm run build
+```
+
+App variables: `NEXT_PUBLIC_VAULT_ADDRESS` (the deployed vault), `NEXT_PUBLIC_TOKEN_ADDRESS` and `NEXT_PUBLIC_UNDERLYING_ADDRESS` (above), optional `NEXT_PUBLIC_BSC_RPC_URL`, and `UPSTASH_REDIS_REST_URL` with `UPSTASH_REDIS_REST_TOKEN` for mock registrations and the activity log. The app shows a configuration page instead of failing silently when one is missing or invalid.
+
+Deploying the vault and running the end-to-end script needs four funded testnet keys in the Hardhat keystore (`npx hardhat keystore set BSC_TESTNET_PRIVATE_KEY`, and the same for `PROMOTER_A_PRIVATE_KEY`, `PROMOTER_B_PRIVATE_KEY`, `AUDITOR_PRIVATE_KEY`, plus `BSC_TESTNET_RPC_URL`):
+
+```sh
+npm run deploy:bscTestnet
+npm run e2e:bscTestnet
+npm run hcu:bscTestnet
+```
+
+## How this meets the Zama track criteria
+
+- **Use case.** Performance-based pay where rates and budgets are commercial secrets. Influencer campaigns are the first case; sales commissions, delivery fees and affiliate programs have the same shape.
+- **Confidentiality design.** Encrypted arithmetic on shared state (rate × signups against a budget many people draw from), encrypted conditional payment with `FHE.select`, constant-shape batches, per-role ACL grants, and an honest public list of what still leaks.
+- **Functionality on BSC testnet.** The contract inherits `ZamaBscConfig`; the app uses the SDK `bscTestnet` preset and real cUSDCMock. Testnet evidence will be recorded in `docs/EVIDENCE.md`.
+- **UX.** Every action shows its state (encrypting, waiting for signature, pending transaction, waiting for decryption, done, error) with a BscScan link. Values are revealed only on click, with short-lived permits scoped to the vault and token.
+- **Mainnet readiness.** The same contract runs on BSC mainnet (chain 56 is in `ZamaBscConfig`) by changing the token address once an official ERC-7984 wrapper is listed there. No owner, no pause, no upgrade path, no admin route to funds.
+
+## Prior work
+
+Humi: a BNB Chain vault that pays promoters per verified signup in public. Every privacy component in Automata was built during the hackathon window.
+
+## Repository
+
+```
+contracts/CommissionVault.sol      the vault
+contracts/test/MockConfidentialToken.sol   ERC-7984 token for tests
+test/                              contract tests C1 to C21
+scripts/                           ABI export, BSC testnet E2E and HCU scripts
+app/                               Next.js app and API routes
+docs/                              PRD, BLUEPRINT, TASKS, DECISIONS, EVIDENCE, HCU (Indonesian)
+PRIVACY.md                         privacy model
+```
