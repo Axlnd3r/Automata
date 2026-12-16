@@ -16,6 +16,8 @@ deployments
 tmp
 
 # files
+.env
+.env.local
 *.env
 *.log
 .DS_Store
