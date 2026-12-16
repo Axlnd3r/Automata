@@ -79,11 +79,15 @@ contract CommissionVault is ZamaBscConfig, IERC7984Receiver, ReentrancyGuard {
         _;
     }
 
+    /// @param token ERC-7984 token used for funding and payouts (cUSDCMock on BSC testnet).
     constructor(IERC7984 token) {
         if (address(token) == address(0)) revert ZeroAddress();
         TOKEN = token;
     }
 
+    /// @notice Creates a campaign owned by the caller. Deadlines are Unix seconds and each window
+    /// includes its deadline second.
+    /// @return id The new campaign ID; IDs start at 1.
     function createCampaign(
         address verifier,
         uint64 referralDeadline,
@@ -106,6 +110,8 @@ contract CommissionVault is ZamaBscConfig, IERC7984Receiver, ReentrancyGuard {
         emit CampaignCreated(id, msg.sender, verifier, referralDeadline, claimDeadline);
     }
 
+    /// @notice Registers promoters with encrypted per-referral rates, capped at `MAX_RATE`.
+    /// Organizer only, until the referral deadline.
     /// @param encryptedRates One rate per promoter, encrypted by the organizer for this contract.
     function addPromoters(
         uint256 id,
@@ -246,6 +252,7 @@ contract CommissionVault is ZamaBscConfig, IERC7984Receiver, ReentrancyGuard {
         emit RemainderWithdrawn(id);
     }
 
+    /// @notice Public campaign metadata. Reverts with `UnknownCampaign` for an unknown ID.
     function campaign(
         uint256 id
     )
@@ -275,23 +282,29 @@ contract CommissionVault is ZamaBscConfig, IERC7984Receiver, ReentrancyGuard {
         );
     }
 
+    /// @notice Handles of the remaining budget, total funded and total paid. Only the organizer and
+    /// the auditor can decrypt them.
     function totals(uint256 id) external view returns (euint64 budget, euint64 funded, euint64 paid) {
         Campaign storage c = _campaign(id);
         return (c.budget, c.funded, c.paid);
     }
 
+    /// @notice Promoters in registration order, which is the order `recordBatch` expects.
     function promotersOf(uint256 id) external view returns (address[] memory) {
         return _promoters[id];
     }
 
+    /// @notice Handle of the promoter's per-referral rate; zero handle if `promoter` is not registered.
     function rateOf(uint256 id, address promoter) external view returns (euint64) {
         return _rate[id][promoter];
     }
 
+    /// @notice Handle of the promoter's unpaid referral count; zero handle if `promoter` is not registered.
     function pendingReferralsOf(uint256 id, address promoter) external view returns (euint32) {
         return _pendingReferrals[id][promoter];
     }
 
+    /// @notice Handle of the total paid to the promoter; zero handle if `promoter` is not registered.
     function paidTo(uint256 id, address promoter) external view returns (euint64) {
         return _paidTo[id][promoter];
     }

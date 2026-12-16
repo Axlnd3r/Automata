@@ -9,6 +9,7 @@ import {ERC7984} from "@openzeppelin/confidential-contracts/token/ERC7984/ERC798
 contract MockConfidentialToken is ZamaBscConfig, ERC7984 {
     constructor() ERC7984("Confidential USDC Mock", "cUSDCMock", "") {}
 
+    /// @notice Mints `amount` base units to `to`. Anyone can mint, so this token is for local tests only.
     function mint(address to, uint64 amount) external {
         _mint(to, FHE.asEuint64(amount));
     }
