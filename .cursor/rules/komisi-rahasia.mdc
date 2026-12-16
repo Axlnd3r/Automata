@@ -1,0 +1,6 @@
+---
+description: Aturan proyek Komisi Rahasia (CommissionVault, Zama FHEVM, BSC testnet)
+alwaysApply: true
+---
+
+Ikuti seluruh aturan di `AGENTS.md` di root repo. Untuk setiap task, buka `docs/TASKS.md`, lalu `docs/BLUEPRINT.md` dan `docs/PRD.md` sesuai kebutuhan task. Source paket di `node_modules` mengalahkan ingatan dan contoh internet. Jangan memulai task berikutnya sebelum diminta.

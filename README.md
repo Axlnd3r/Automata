@@ -1,78 +1,42 @@
-# FHEVM Hardhat template
+# Kit vibecoding Komisi Rahasia
 
-Hardhat 3 template for building confidential smart contracts with [FHEVM](https://docs.zama.org/protocol). Uses Viem,
-`node:test`, Ignition, and [`@fhevm/hardhat-plugin-v3`](https://www.npmjs.com/package/@fhevm/hardhat-plugin-v3).
+Paket ini berisi PRD, blueprint teknis, aturan coding, dan urutan task untuk membangun Komisi Rahasia dengan tools vibecoding. Mulai dari logika smart contract hari ini, lalu frontend sampai submission 15 Januari 2027.
 
-Docs: [FHEVM Hardhat guide](https://docs.zama.org/protocol/solidity-guides/hardhat/overview).
+## Isi
 
-## Requirements
+| File | Untuk apa |
+|---|---|
+| `AGENTS.md` | Aturan wajib untuk agen: sumber kebenaran, alur kerja per task, larangan anti-slop, aturan Solidity/FHEVM, frontend, rahasia, dan format laporan |
+| `CLAUDE.md` | Penghubung untuk Claude Code; mengimpor `AGENTS.md` |
+| `.cursor/rules/komisi-rahasia.mdc` | Penghubung untuk Cursor; selalu aktif |
+| `docs/PRD.md` | Scope, user stories, kriteria terima, aturan bisnis, model privasi |
+| `docs/BLUEPRINT.md` | Versi paket, alamat terverifikasi, spesifikasi kontrak per fungsi, matriks ACL, HCU, rencana tes, frontend, API |
+| `docs/TASKS.md` | Urutan T0 sampai T10, prompt siap tempel, kriteria terima |
+| `docs/DECISIONS.md` | Keputusan teknis awal D-001 sampai D-007 |
+| `docs/EVIDENCE.md`, `docs/HCU.md` | Template bukti tx dan pengukuran biaya |
+| `PRIVACY.md` | Model privasi dalam bahasa Inggris untuk juri |
+| `reference/contracts/` | Kontrak referensi `CommissionVault.sol` dan `MockConfidentialToken.sol` |
+| `.env.example` | Daftar variabel lingkungan tanpa nilai |
 
-- Node.js 22.23.4 or later
+## Cara memakai hari ini
 
-## Install and test
+1. Ikuti langkah manual T0 di `docs/TASKS.md`: clone template resmi Zama, salin isi kit ke root repo, pasang Zama Skills.
+2. Buka repo di tools vibecoding. Cursor membaca `.cursor/rules/`, Claude Code membaca `CLAUDE.md`, tools lain membaca `AGENTS.md`. Jika tools-mu tidak membaca file aturan otomatis, tempel isi `AGENTS.md` sekali di awal sesi.
+3. Tempel prompt T0. Baca laporannya. Cek kriteria terima sendiri sebelum lanjut.
+4. Ulangi untuk T1 dan T2. Target hari ini: kontrak dan 21 tes lulus.
+5. Satu task per sesi. Jika agen menyimpang dari aturan, hentikan dan minta ia membaca ulang bagian `AGENTS.md` yang dilanggar.
 
-```bash
-npm install
-npm run compile
-npm test
-```
+## Yang sudah diverifikasi dan yang belum
 
-## Local node
+Sudah dicek pada 16 Desember 2026:
 
-Start the node:
+- Zama protocol registry mencatat kontrak host FHEVM (ACL, executor, verifier) dan cUSDCMock di BSC testnet.
+- `@fhevm/solidity@0.14.9` punya `ZamaBscConfig` dengan alamat BSC testnet yang sama dengan registry. Versi `latest` 0.13.4 belum punya.
+- `@zama-fhe/sdk@3.9.2` punya preset chain `bscTestnet`.
+- Kontrak referensi lolos kompilasi solc 0.8.27 dengan `@fhevm/solidity` 0.14.9, `@openzeppelin/confidential-contracts` 0.5.3, dan `@openzeppelin/contracts` 5.6.1, tanpa error dan tanpa warning.
 
-```bash
-npm run chain
-```
+Belum dicek, dan menjadi tugas T2 dan T3:
 
-In a second terminal, deploy `FHECounter`:
-
-```bash
-npm run deploy:localhost
-```
-
-## Tasks
-
-Replace `<ADDRESS>` with the address printed by `deploy:localhost` (`FHECounterModule#FHECounter - 0x…`).
-
-```bash
-npx hardhat --network localhost counter increment <ADDRESS> 2
-npx hardhat --network localhost counter decrement <ADDRESS> 1
-npx hardhat --network localhost counter decrypt-count <ADDRESS>
-npx hardhat --network localhost accounts
-```
-
-## Deploy to Sepolia
-
-Store your credentials in the Hardhat keystore:
-
-```bash
-npx hardhat keystore set SEPOLIA_RPC_URL
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-npx hardhat keystore set ETHERSCAN_API_KEY
-```
-
-Deploy and verify:
-
-```bash
-npm run deploy:sepolia
-npm run verify:sepolia -- <ADDRESS>
-```
-
-> The plugin's encryption and decryption work on development networks only: in-process Hardhat, `hardhat node`, and
-> anvil.
-
-## Scripts
-
-| Script                  | Description                        |
-| ----------------------- | ---------------------------------- |
-| `npm run compile`       | Compile contracts                  |
-| `npm test`              | Run tests                          |
-| `npm run test:coverage` | Run tests with coverage            |
-| `npm run lint`          | Run ESLint and Prettier checks     |
-| `npm run build:ts`      | Type-check TypeScript              |
-| `npm run clean`         | Remove build and deployment output |
-
-## License
-
-[BSD-3-Clause-Clear](LICENSE)
+- Perilaku kontrak saat dijalankan (tes di mock FHEVM).
+- Transaksi dan dekripsi nyata di BSC testnet.
+- Cara mendapat USDCMock di BSC testnet.
