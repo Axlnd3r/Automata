@@ -10,6 +10,7 @@ import { useCampaign, useNowSeconds, useTokenDecimals, type CampaignInfo } from 
 import { describeError } from "@/lib/errors";
 import { parseCampaignId, tokenFormatter } from "@/lib/format";
 import { ActivityList } from "@/components/ActivityList";
+import { PublicVsPrivate } from "@/components/PublicVsPrivate";
 import { AuditorTab } from "./AuditorTab";
 import { FundingTab } from "./FundingTab";
 import { PromotersTab } from "./PromotersTab";
@@ -73,12 +74,16 @@ function Manager({ id, account }: { id: bigint; account: Address }) {
 
   return (
     <>
-      <CampaignSummary
-        campaign={campaign}
-        promoterCount={promoters.length}
-        totals={isOrganizer ? totals : undefined}
-        format={format}
-      />
+      <CampaignSummary campaign={campaign} promoterCount={promoters.length} />
+      {isOrganizer && (
+        <PublicVsPrivate
+          rows={[
+            { label: "Remaining budget", handle: totals?.budget, format },
+            { label: "Total funded", handle: totals?.funded, format },
+            { label: "Total paid", handle: totals?.paid, format },
+          ]}
+        />
+      )}
       <div role="tablist" aria-label="Campaign sections" className="flex flex-wrap gap-1 border-b border-line">
         {tabs.map((t) => (
           <button

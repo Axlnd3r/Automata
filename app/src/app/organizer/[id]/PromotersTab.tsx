@@ -5,8 +5,7 @@ import { useState, type FormEvent } from "react";
 import { getAddress, isAddress, type Address } from "viem";
 import { useReadContract, useWriteContract } from "wagmi";
 import { ActionStatus } from "@/components/ActionStatus";
-import { EncryptedValue } from "@/components/EncryptedValue";
-import { usePromoterHandles } from "@/lib/campaign";
+import { PromoterValues } from "@/components/PromoterValues";
 import { commissionVaultAbi, SUPPORTED_CHAIN_ID, VAULT } from "@/lib/contracts";
 import { parseTokenAmount, shortHex, tokenFormatter } from "@/lib/format";
 import { useTxAction } from "@/lib/useTxAction";
@@ -47,31 +46,6 @@ function validateRows(
     rates.push(rate);
   }
   return { promoters, rates };
-}
-
-function PromoterList({ id, promoters, decimals }: Pick<TabProps, "id" | "promoters" | "decimals">) {
-  const { handles } = usePromoterHandles(id, promoters);
-  const format = tokenFormatter(decimals);
-  if (promoters.length === 0) return <p className="text-sm text-muted">No promoters yet.</p>;
-  return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {promoters.map((promoter) => {
-        const h = handles.get(promoter);
-        return (
-          <li key={promoter} className="card">
-            <p className="font-mono text-sm" title={promoter}>
-              {shortHex(promoter)}
-            </p>
-            <div className="divide-y divide-line">
-              <EncryptedValue label="Rate per signup" handle={h?.rate} format={format} />
-              <EncryptedValue label="Referrals not yet paid" handle={h?.pending} format={(v) => v.toString()} />
-              <EncryptedValue label="Paid so far" handle={h?.paid} format={format} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
 }
 
 export function PromotersTab({ id, campaign, promoters, account, decimals, now }: TabProps) {
@@ -125,7 +99,7 @@ export function PromotersTab({ id, campaign, promoters, account, decimals, now }
 
   return (
     <div className="flex flex-col gap-4">
-      <PromoterList id={id} promoters={promoters} decimals={decimals} />
+      <PromoterValues id={id} promoters={promoters} decimals={decimals} />
       {windowClosed ? (
         <p className="text-sm text-muted">The referral window has closed, so no promoters can be added.</p>
       ) : slotsLeft === 0 ? (

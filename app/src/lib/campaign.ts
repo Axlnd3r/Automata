@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Address, Hex } from "viem";
 import { useReadContract, useReadContracts } from "wagmi";
 import { commissionVaultAbi, confidentialTokenAbi, TOKEN, VAULT } from "./contracts";
+import { isRevert } from "./errors";
 
 export interface CampaignInfo {
   id: bigint;
@@ -56,8 +57,9 @@ export function useCampaign(id: bigint) {
     ],
   });
   const [info, totals, promoters] = reads.data ?? [];
-  // `campaign(id)` reverts with UnknownCampaign for an ID that does not exist.
-  const notFound = info?.status === "failure";
+  // Only the UnknownCampaign revert means "no such campaign"; an RPC failure is shown as an error.
+  const notFound = info?.status === "failure" && isRevert(info.error, "UnknownCampaign");
+  const readError = info?.status === "failure" && !notFound ? info.error : undefined;
   return {
     campaign: info?.status === "success" ? toCampaign(id, info.result) : undefined,
     totals:
@@ -67,7 +69,7 @@ export function useCampaign(id: bigint) {
     promoters: promoters?.status === "success" ? promoters.result : undefined,
     notFound,
     isLoading: reads.isLoading,
-    error: notFound ? null : reads.error,
+    error: reads.error ?? readError ?? null,
   };
 }
 

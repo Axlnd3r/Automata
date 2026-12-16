@@ -1,3 +1,11 @@
+import { BaseError, ContractFunctionRevertedError } from "viem";
+
+/** True when `error` is a contract revert with the custom error `errorName`. */
+export function isRevert(error: unknown, errorName: string): boolean {
+  const revert = error instanceof BaseError ? error.walk((e) => e instanceof ContractFunctionRevertedError) : null;
+  return revert instanceof ContractFunctionRevertedError && revert.data?.errorName === errorName;
+}
+
 // The SDK and viem wrap failures, keeping the original error in `cause` (an RPC revert, a
 // relayer response, a rejected signature). Joining the chain shows the user the actual reason.
 export function describeError(error: unknown, fallback: string): string {

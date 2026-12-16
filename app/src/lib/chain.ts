@@ -1,7 +1,5 @@
 import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
 import {
-  BaseError,
-  ContractFunctionRevertedError,
   createPublicClient,
   getAddress,
   http,
@@ -13,6 +11,7 @@ import {
 import { bscTestnet } from "viem/chains";
 import type { ActivityKind } from "./activity";
 import { commissionVaultAbi, TOKEN, UNDERLYING, VAULT } from "./contracts";
+import { isRevert } from "./errors";
 import { HttpError } from "./http";
 
 // Server-only reads used by Route Handlers to check what the browser claims.
@@ -40,9 +39,7 @@ export async function readCampaign(id: bigint): Promise<OnchainCampaign | null> 
     });
     return { organizer, verifier, referralDeadline, claimDeadline };
   } catch (error) {
-    const revert =
-      error instanceof BaseError ? error.walk((e) => e instanceof ContractFunctionRevertedError) : undefined;
-    if (revert instanceof ContractFunctionRevertedError && revert.data?.errorName === "UnknownCampaign") return null;
+    if (isRevert(error, "UnknownCampaign")) return null;
     throw error;
   }
 }

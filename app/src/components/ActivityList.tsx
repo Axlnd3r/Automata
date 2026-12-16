@@ -7,12 +7,16 @@ import { txUrl } from "@/lib/contracts";
 import { describeError } from "@/lib/errors";
 import { formatDateTime, shortHex } from "@/lib/format";
 
-/** The campaign's public transaction log: what anyone can find on BscScan, without amounts. */
-export function ActivityList({ campaignId }: { campaignId: bigint }) {
-  const query = useQuery({
+export function useActivity(campaignId: bigint) {
+  return useQuery({
     queryKey: ["activity", campaignId.toString()],
     queryFn: () => getJson<{ activity: Activity[] }>(`/api/activity?campaignId=${campaignId}`),
   });
+}
+
+/** The campaign's public transaction log: what anyone can find on BscScan, without amounts. */
+export function ActivityList({ campaignId }: { campaignId: bigint }) {
+  const query = useActivity(campaignId);
 
   if (query.isError) {
     return <p className="text-sm text-danger">{describeError(query.error, "Could not load the activity log.")}</p>;
