@@ -4,7 +4,7 @@ Berlaku untuk Cursor, Claude Code, Windsurf, Codex, Copilot, dan tools lain. Bac
 
 ## 0. Proyek dalam satu paragraf
 
-Komisi Rahasia adalah vault komisi promotor di BNB Smart Chain testnet (chain ID 97) untuk track Zama di BNB Privacy Hackathon. Penyelenggara event membayar promotor per pendaftar terverifikasi dalam cUSDCMock, token ERC-7984. Tarif, jumlah referral, anggaran, dan payout tersimpan terenkripsi dan dihitung dengan FHE (Zama FHEVM). Alamat, waktu transaksi, dan jumlah promotor tetap publik. Tenggat submission: 15 Januari 2027, 23:59 UTC.
+Automata adalah vault komisi promotor di BNB Smart Chain testnet (chain ID 97) untuk track Zama di BNB Privacy Hackathon. Penyelenggara event membayar promotor per pendaftar terverifikasi dalam cUSDCMock, token ERC-7984. Tarif, jumlah referral, anggaran, dan payout tersimpan terenkripsi dan dihitung dengan FHE (Zama FHEVM). Alamat, waktu transaksi, dan jumlah promotor tetap publik. Tenggat submission: 15 Januari 2027, 23:59 UTC.
 
 ## 1. Sumber kebenaran
 

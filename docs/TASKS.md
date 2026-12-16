@@ -1,20 +1,20 @@
-# TASKS: urutan eksekusi Komisi Rahasia
+# TASKS: urutan eksekusi Automata
 
 Kerjakan berurutan. Satu task per sesi agen. Task berikutnya baru dimulai setelah semua kriteria terima task sebelumnya terpenuhi dan laporannya kamu baca.
 
-| Task | Isi | Jadwal (WIB) |
-|---|---|---|
-| T0 | Repo dari template resmi, dependensi terpin, Zama Skills | **Hari ini**, Rabu 16 Des |
-| T1 | Kontrak CommissionVault dan token mock | **Hari ini**, Rabu 16 Des |
-| T2 | Tes kontrak C1 sampai C21 | **Hari ini**, Rabu 16 Des |
-| T3 | Deploy ke BSC testnet, skrip E2E, EVIDENCE.md | Kamis 17 Des |
-| T4 | Kerangka web app dan koneksi SDK | Jumat 18 sampai Minggu 20 Des |
-| T5 | Alur penyelenggara | Jumat 18 sampai Minggu 20 Des |
-| T6 | API pendaftaran dan konsol verifier | Senin 21 sampai Rabu 23 Des |
-| T7 | Alur promotor | Kamis 24 sampai Minggu 27 Des |
-| T8 | Auditor dan Tampilan publik; feature freeze Sabtu 2 Jan | Senin 28 Des sampai Sabtu 2 Jan |
-| T9 | Dokumen untuk juri dan uji dengan 3 admin komunitas | Senin 4 sampai Minggu 10 Jan |
-| T10 | Video, thread X, submit | Senin 11 sampai Jumat 15 Jan |
+| Task | Isi                                                      | Jadwal (WIB)                    |
+| ---- | -------------------------------------------------------- | ------------------------------- |
+| T0   | Repo dari template resmi, dependensi terpin, Zama Skills | **Hari ini**, Rabu 16 Des       |
+| T1   | Kontrak CommissionVault dan token mock                   | **Hari ini**, Rabu 16 Des       |
+| T2   | Tes kontrak C1 sampai C21                                | **Hari ini**, Rabu 16 Des       |
+| T3   | Deploy ke BSC testnet, skrip E2E, EVIDENCE.md            | Kamis 17 Des                    |
+| T4   | Kerangka web app dan koneksi SDK                         | Jumat 18 sampai Minggu 20 Des   |
+| T5   | Alur penyelenggara                                       | Jumat 18 sampai Minggu 20 Des   |
+| T6   | API pendaftaran dan konsol verifier                      | Senin 21 sampai Rabu 23 Des     |
+| T7   | Alur promotor                                            | Kamis 24 sampai Minggu 27 Des   |
+| T8   | Auditor dan Tampilan publik; feature freeze Sabtu 2 Jan  | Senin 28 Des sampai Sabtu 2 Jan |
+| T9   | Dokumen untuk juri dan uji dengan 3 admin komunitas      | Senin 4 sampai Minggu 10 Jan    |
+| T10  | Video, thread X, submit                                  | Senin 11 sampai Jumat 15 Jan    |
 
 Tanggal penting: office hours Zama Selasa 22 Des pukul 17:00 WIB (daftar di luma.com/zama-bnb-workshop). Tenggat resmi Sabtu 16 Jan 2027 pukul 06:59 WIB; tenggat pribadi Jumat 15 Jan pukul 23:59 WIB.
 
@@ -26,8 +26,8 @@ Tanggal penting: office hours Zama Selasa 22 Des pukul 17:00 WIB (daftar di luma
 
 **Langkah manual (kamu, sebelum memanggil agen):**
 
-1. `git clone --depth 1 https://github.com/zama-ai/fhevm-hardhat-template komisi-rahasia`
-2. `cd komisi-rahasia && rm -rf .git && git init && git add -A && git commit -m "chore: import fhevm-hardhat-template"`
+1. `git clone --depth 1 https://github.com/zama-ai/fhevm-hardhat-template Automata`
+2. `cd Automata && rm -rf .git && git init && git add -A && git commit -m "chore: import fhevm-hardhat-template"`
 3. Salin dari kit ke root repo: `AGENTS.md`, `CLAUDE.md`, `PRIVACY.md`, `.cursor/`, `docs/`, `reference/`, `.env.example`.
 4. Pastikan Node ≥ 22.23.4 (`node -v`).
 5. Pasang Zama Skills:
@@ -283,15 +283,16 @@ Kerjakan T9 dari docs/TASKS.md. Semua dokumen di task ini berbahasa Inggris.
 
 1. Rekam video 3 menit (sekitar 380 kata) dengan urutan ini:
 
-   | Waktu | Adegan | Pesan |
-   |---|---|---|
-   | 0:00–0:20 | Explorer menampilkan payout promotor biasa; setiap nominal terbaca | Payout on-chain membuka tarif dan pendapatan |
-   | 0:20–0:35 | Judul dan pitch satu kalimat | Komisi dihitung dalam keadaan terenkripsi |
-   | 0:35–1:20 | Penyelenggara membuat kampanye, menambah 3 promotor dengan tarif berbeda, mendanai | Tarif dienkripsi di browser |
-   | 1:20–1:50 | Lima pendaftaran lewat link referral; verifier mengirim satu batch | Satu batch menyentuh semua promotor |
-   | 1:50–2:20 | Promotor membuka komisi lalu klaim; panel Public view hanya menunjukkan handle | FHE menghitung tarif × referral |
-   | 2:20–2:40 | Auditor membuka total; promotor lain gagal membuka nilai orang lain | Disclosure terpilih |
-   | 2:40–3:00 | Tabel PRIVACY.md, kebocoran yang tersisa, kesiapan mainnet | Jujur soal batas privasi |
+   | Waktu     | Adegan                                                                             | Pesan                                        |
+   | --------- | ---------------------------------------------------------------------------------- | -------------------------------------------- |
+   | 0:00–0:20 | Explorer menampilkan payout promotor biasa; setiap nominal terbaca                 | Payout on-chain membuka tarif dan pendapatan |
+   | 0:20–0:35 | Judul dan pitch satu kalimat                                                       | Komisi dihitung dalam keadaan terenkripsi    |
+   | 0:35–1:20 | Penyelenggara membuat kampanye, menambah 3 promotor dengan tarif berbeda, mendanai | Tarif dienkripsi di browser                  |
+   | 1:20–1:50 | Lima pendaftaran lewat link referral; verifier mengirim satu batch                 | Satu batch menyentuh semua promotor          |
+   | 1:50–2:20 | Promotor membuka komisi lalu klaim; panel Public view hanya menunjukkan handle     | FHE menghitung tarif × referral              |
+   | 2:20–2:40 | Auditor membuka total; promotor lain gagal membuka nilai orang lain                | Disclosure terpilih                          |
+   | 2:40–3:00 | Tabel PRIVACY.md, kebocoran yang tersisa, kesiapan mainnet                         | Jujur soal batas privasi                     |
+
 2. Tulis thread X.
 3. Buka keempat link (codebase, website, post X, video) dari jendela incognito.
 4. Arsipkan halaman track Zama sebagai PDF.
