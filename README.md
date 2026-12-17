@@ -58,7 +58,7 @@ You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BN
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Contract `CommissionVault`                                    | Complete. 21 tests (C1 to C21) pass on the Hardhat FHEVM mock                              |
 | Web app (organizer, verifier, promoter, auditor, public view) | Lint, typecheck, 52 unit tests and production build pass. Wallet transactions are pending. |
-| Deployment to BSC testnet                                     | Awaiting testnet gas. See [the checks performed so far](docs/EVIDENCE.md).                 |
+| Deployment to BSC testnet                                     | Simulated on chain 97. [Deployment and transaction status](docs/EVIDENCE.md).              |
 | Live demo URL                                                 | Not yet                                                                                    |
 
 Mock tests compute in cleartext, so they do not prove behaviour on BSC testnet. The testnet run is a separate step with its own evidence.
@@ -81,7 +81,7 @@ Requires Node.js 22.23.4 or newer.
 # Contracts
 npm install
 npm run compile
-npm test                 # 21 tests on the FHEVM mock
+npm test                 # 21 FHEVM mock tests and 5 gas budget tests
 npm run lint
 
 # Web app
@@ -98,7 +98,9 @@ Set `NEXT_PUBLIC_VAULT_ADDRESS` to the deployed vault and use the token addresse
 
 From the repository root, run `npx hardhat keystore list` in the same OS account you will use for deployment. Use `npx hardhat keystore set NAME` for each missing entry and enter its value at the private prompt. Use separate testnet wallets for the organizer (`BSC_TESTNET_PRIVATE_KEY`), promoters (`PROMOTER_A_PRIVATE_KEY`, `PROMOTER_B_PRIVATE_KEY`) and auditor (`AUDITOR_PRIVATE_KEY`). Set `BSC_TESTNET_RPC_URL` to a chain 97 endpoint.
 
-The organizer needs gas for deployment and a balance of at least 0.02 tBNB when the E2E script starts. If promoter A holds less than 0.005 tBNB, the script sends 0.01 tBNB from the organizer for the claim. Promoter B and the auditor only sign decryption requests in this run.
+The organizer pays for deployment. Each script checks the organizer's balance before creating a campaign. It uses the current gas price and [simulated gas use](docs/HCU.md) with a 25% margin. Just before the claim, the E2E script estimates gas for promoter A, then transfers only the shortfall for that gas limit. Promoter B and the auditor only sign decryption requests.
+
+At 0.1 gwei, the two-promoter run budgets up to 0.000565 tBNB after deployment. The separate 20-promoter test needs another 0.0014125 tBNB at that price. Allow for price changes and additional transactions when testing the browser app.
 
 ```sh
 npm run deploy:bscTestnet

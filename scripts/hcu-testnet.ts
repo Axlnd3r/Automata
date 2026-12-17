@@ -1,6 +1,7 @@
-import { getAddress, keccak256, parseEventLogs, toHex } from 'viem';
+import { formatEther, getAddress, keccak256, parseEventLogs, toHex } from 'viem';
 
 import { commissionVaultAbi } from '../app/src/lib/abi/CommissionVault.js';
+import { checkGasBudget } from './testnet-gas.js';
 import { DAY, openSession, print } from './testnet-session.js';
 
 // BLUEPRINT section 4.7: measure a full 20-promoter campaign on BSC testnet. If either transaction
@@ -10,6 +11,12 @@ const PROMOTERS = 20;
 const session = await openSession();
 try {
   const { organizer, vault, unit } = session;
+  const required = checkGasBudget(
+    'hcu',
+    await session.publicClient.getGasPrice(),
+    await session.publicClient.getBalance({ address: organizer.address }),
+  );
+  print(`Organizer gas budget for 20 promoters: ${formatEther(required)} tBNB`);
   const now = (await session.publicClient.getBlock()).timestamp;
   const created = await session.confirm(
     'hcu',

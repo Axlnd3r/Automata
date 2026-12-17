@@ -2,7 +2,7 @@
 
 BSC testnet (chain ID 97) · [BscScan](https://testnet.bscscan.com)
 
-**17 December 2026** — Deployment is waiting for testnet gas. There are no project transaction receipts or decrypted results yet.
+**17 December 2026** — The organizer's 0.001 tBNB covered deployment and the two-promoter flow in a simulation. The vault has not been deployed. No transaction receipts or decrypted results are available yet.
 
 ## Contracts
 
@@ -23,6 +23,10 @@ BSC testnet (chain ID 97) · [BscScan](https://testnet.bscscan.com)
 ## End-to-end run
 
 `npm run e2e:bscTestnet` and `npm run hcu:bscTestnet` both stopped at `readVaultAddress` with `ENOENT` for `ignition/deployments/chain-97/deployed_addresses.json`. Ignition creates this file on deployment.
+
+After the organizer received testnet funds, an unsigned `eth_simulateV1` run used the state at [block 148958549](https://testnet.bscscan.com/block/148958549) with transaction validation enabled and no balance overrides. All 11 simulated calls succeeded, including deployment, wrapping, funding, the batch, claim and aggregate auditor grant. The simulation used 6,698,186 gas at 0.1 gwei. It allocated 0.00010853 tBNB to promoter A just before the claim, using the simulated claim gas plus 25%. The real organizer balance remained 0.001 tBNB.
+
+The [gas breakdown](HCU.md) also covers the separate 20-promoter test. Simulations do not produce transaction hashes or test whether the coprocessor and KMS can return decrypted values.
 
 ## Browser
 

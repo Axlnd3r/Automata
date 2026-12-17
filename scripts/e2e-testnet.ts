@@ -1,13 +1,13 @@
 import { confidentialTransferAndCallContract } from '@zama-fhe/sdk';
-import { encodeAbiParameters, erc20Abi, formatUnits, type Hex, parseAbi, parseEther, parseEventLogs } from 'viem';
+import { encodeAbiParameters, erc20Abi, formatEther, formatUnits, type Hex, parseAbi, parseEventLogs } from 'viem';
 
 import { commissionVaultAbi } from '../app/src/lib/abi/CommissionVault.js';
+import { checkGasBudget, claimGas } from './testnet-gas.js';
 import { type Actor, DAY, openSession, print, type Session, TOKEN, untilDecryptable } from './testnet-session.js';
 
 // T3 end-to-end run on BSC testnet: every step prints its tx hash, gasUsed and decrypted values,
 // and the run ends with rows for docs/EVIDENCE.md. Expected: A +6 tokens, paidTo A = 6, budget 14, paid 6.
 
-const MIN_GAS = parseEther('0.005');
 const wrapperAbi = parseAbi(['function underlying() view returns (address)']);
 // USDCMock on BSC testnet exposes a public mint (checked with eth_call on 2026-12-16).
 const mintAbi = parseAbi(['function mint(address to, uint256 amount)']);
@@ -17,16 +17,26 @@ function expectEqual(label: string, actual: bigint, expected: bigint, format: (v
   print(`    ${label} = ${format(actual)}`);
 }
 
-async function ensureGas(s: Session) {
-  const organizerBalance = await s.publicClient.getBalance({ address: s.organizer.address });
-  if (organizerBalance < 4n * MIN_GAS) {
-    throw new Error(`Organizer ${s.organizer.address} has ${formatUnits(organizerBalance, 18)} tBNB. Use the faucet.`);
+async function fundClaimGas(s: Session, id: bigint) {
+  const account = s.promoterA.address;
+  const [estimate, price, balance] = await Promise.all([
+    s.publicClient.estimateContractGas({
+      address: s.vault,
+      abi: commissionVaultAbi,
+      functionName: 'claim',
+      args: [id],
+      account,
+    }),
+    s.publicClient.getGasPrice(),
+    s.publicClient.getBalance({ address: account }),
+  ]);
+  const { gas, gasPrice, topUp } = claimGas(estimate, price, balance);
+  if (topUp > 0n) {
+    const hash = await s.organizer.wallet.sendTransaction({ to: account, value: topUp, gasPrice });
+    await s.confirm('6', 'tBNB to promoter A for claim gas', hash);
+    s.note(`sent ${formatEther(topUp)} tBNB`);
   }
-  // Only the organizer and promoter A send transactions; promoter B and the auditor only sign permits.
-  if ((await s.publicClient.getBalance({ address: s.promoterA.address })) < MIN_GAS) {
-    const hash = await s.organizer.wallet.sendTransaction({ to: s.promoterA.address, value: 2n * MIN_GAS });
-    await s.confirm('0', 'tBNB to promoter A for claim gas', hash);
-  }
+  return { gas, gasPrice };
 }
 
 async function ensureConfidentialBalance(s: Session, organizer: Actor, needed: bigint) {
@@ -73,7 +83,13 @@ async function run(s: Session) {
   const { organizer, promoterA, promoterB, auditor, unit, fmt, vault } = s;
   const count = (value: bigint) => String(value);
   print(`Vault ${vault}\nOrganizer ${organizer.address}, A ${promoterA.address}, B ${promoterB.address}`);
-  await ensureGas(s);
+  const required = checkGasBudget(
+    'e2e',
+    await s.publicClient.getGasPrice(),
+    await s.publicClient.getBalance({ address: organizer.address }),
+    await s.publicClient.getBalance({ address: promoterA.address }),
+  );
+  print(`Organizer gas budget including claim funding: ${formatEther(required)} tBNB`);
 
   print('1. createCampaign (verifier = organizer)');
   const now = (await s.publicClient.getBlock()).timestamp;
@@ -148,7 +164,8 @@ async function run(s: Session) {
   print('6. promoter A claims');
   const tokenA = promoterA.sdk.createToken(TOKEN);
   const before = await untilDecryptable('A cUSDCMock before', () => tokenA.balanceOf(promoterA.address));
-  await s.confirm('6', 'claim', await promoterA.vault.write.claim([id]));
+  const fees = await fundClaimGas(s, id);
+  await s.confirm('6', 'claim', await promoterA.vault.write.claim([id], fees));
   const paidA = await s.decrypt(
     promoterA,
     'paidTo A (promoter A)',
