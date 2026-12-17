@@ -1,7 +1,7 @@
 {
   "name": "automata",
   "version": "0.0.0",
-  "description": "Hardhat v3 based template for developing FHEVM Solidity smart contracts",
+  "description": "Confidential per-signup commission vault on BSC testnet: rates, budgets and payouts encrypted with Zama FHEVM",
   "private": true,
   "license": "BSD-3-Clause-Clear",
   "type": "module",
@@ -13,12 +13,12 @@
   "keywords": [
     "fhevm",
     "zama",
-    "eth",
-    "ethereum",
-    "dapps",
-    "wallet",
-    "web3",
-    "typescript",
+    "fhe",
+    "erc-7984",
+    "confidential-token",
+    "bsc",
+    "bnb-chain",
+    "commission",
     "hardhat"
   ],
   "engines": {

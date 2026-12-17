@@ -1,0 +1,18 @@
+import { readCampaign } from "@/lib/chain";
+import { handle, readJsonBody } from "@/lib/http";
+import { getStore, verifyRegistrations } from "@/lib/registrations";
+import { authFromHeaders, authorizeVerifier, requireCampaignId, requireIds } from "@/lib/verifierAccess";
+
+/** POST /api/registrations/verify — verifier only: pending → verified. */
+export function POST(request: Request) {
+  return handle(async () => {
+    const body = await readJsonBody(request);
+    const campaignId = requireCampaignId(body.campaignId);
+    const ids = requireIds(body.ids);
+    const store = getStore();
+    await authorizeVerifier(store, campaignId, "verify", authFromHeaders(request), async (id) => {
+      return (await readCampaign(id))?.verifier;
+    });
+    return Response.json({ registrations: await verifyRegistrations(store, campaignId, ids) });
+  });
+}
