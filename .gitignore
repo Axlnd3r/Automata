@@ -29,3 +29,8 @@ tmp
 coverage.json
 pnpm-lock.yaml
 yarn.lock
+
+# Local research notes and progress logs, kept out of the public repo
+reports/
+research_notes/
+Progres Automata.txt
