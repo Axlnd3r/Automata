@@ -26,6 +26,19 @@ async function seed(count: number) {
 }
 
 describe("registration lifecycle", () => {
+  it("reads raw Upstash HGETALL pairs without parsing IDs as registration JSON", async () => {
+    const { store } = await seed(2);
+    const expected = await listRegistrations(store, ID);
+    const pairs = expected.slice().reverse().flatMap((reg) => [reg.id, JSON.stringify(reg)]);
+    await expect(listRegistrations({ ...store, hgetall: async () => pairs }, ID)).resolves.toEqual(expected);
+    await expect(listRegistrations({ ...store, hgetall: async () => [] }, ID)).resolves.toEqual([]);
+  });
+
+  it("rejects incomplete raw registration pairs", async () => {
+    const store = { ...memoryStore(), hgetall: async () => ["unpaired-id"] };
+    await expect(listRegistrations(store, ID)).rejects.toMatchObject({ status: 502 });
+  });
+
   it("creates pending registrations without personal data beyond the display name", async () => {
     const { store } = await seed(1);
     const [reg] = await listRegistrations(store, ID);

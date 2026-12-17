@@ -10,7 +10,7 @@ import { HttpError } from "./http";
 /** The Redis commands this module uses. Tests pass an in-memory implementation. */
 export interface KeyValueStore {
   hset(key: string, kv: Record<string, string>): Promise<number>;
-  hgetall(key: string): Promise<Record<string, unknown> | null>;
+  hgetall(key: string): Promise<Record<string, unknown> | string[] | null>;
   lpush(key: string, ...elements: string[]): Promise<number>;
   lrange(key: string, start: number, stop: number): Promise<string[]>;
   set(key: string, value: string, opts: { ex: number; nx: true } | { ex: number }): Promise<unknown>;
@@ -69,7 +69,12 @@ export async function createRegistration(
 
 export async function listRegistrations(store: KeyValueStore, campaignId: bigint): Promise<Registration[]> {
   const raw = (await store.hgetall(regKey(campaignId))) ?? {};
-  return Object.values(raw)
+  // With automaticDeserialization disabled, Upstash returns alternating field IDs and JSON strings.
+  if (Array.isArray(raw) && raw.length % 2 !== 0) {
+    throw new HttpError("Redis returned an incomplete registration. Reload the list and try again.", 502);
+  }
+  const values = Array.isArray(raw) ? raw.filter((_, index) => index % 2 === 1) : Object.values(raw);
+  return values
     .map((value) => JSON.parse(String(value)) as Registration)
     .sort((a, b) => a.createdAt - b.createdAt);
 }
