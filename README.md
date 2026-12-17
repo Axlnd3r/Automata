@@ -112,7 +112,7 @@ npm run hcu:bscTestnet
 
 ## Prior work
 
-Humi: a BNB Chain vault that pays promoters per verified signup in public. Every privacy component in Automata was built during the hackathon window.
+None. The repository starts from Zama's official `fhevm-hardhat-template` (first commit on 16 December 2026). The contracts, tests, scripts, and web app were all written during the hackathon window, as the git history shows.
 
 ## Repository
 
