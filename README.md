@@ -54,20 +54,20 @@ You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BN
 
 ## Status
 
-| Part                                                          | State                                                                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Contract `CommissionVault`                                    | Complete. 21 tests (C1 to C21) pass on the Hardhat FHEVM mock                              |
-| Web app (organizer, verifier, promoter, auditor, public view) | Lint, typecheck, 52 unit tests and production build pass. Wallet transactions are pending. |
-| Deployment to BSC testnet                                     | Simulated on chain 97. [Deployment and transaction status](docs/EVIDENCE.md).              |
-| Live demo URL                                                 | Not yet                                                                                    |
+| Part                                                          | State                                                                         |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Contract `CommissionVault`                                    | Complete. 21 tests (C1 to C21) pass on the Hardhat FHEVM mock                 |
+| Web app (organizer, verifier, promoter, auditor, public view) | 54 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).     |
+| Live demo URL                                                 | Not yet                                                                       |
 
-Mock tests compute in cleartext, so they do not prove behaviour on BSC testnet. The testnet run is a separate step with its own evidence.
+The mock tests compute in cleartext. On BSC testnet, promoter A claimed 6 cUSDCMock. The organizer and aggregate auditor each decrypted 20 funded, 6 paid and 14 remaining. A second campaign recorded all 20 promoters in one batch. The Chrome test used a third campaign and temporary local Redis. Promoter B claimed 3 cUSDCMock for one verified signup.
 
 ## Contracts on BSC testnet
 
 | Contract                                  | Address                                                                                                                        |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| CommissionVault                           | Not deployed yet                                                                                                               |
+| CommissionVault                           | [`0xa06dD56B57275B903ccF0d67146FE0209259D0ae`](https://testnet.bscscan.com/address/0xa06dD56B57275B903ccF0d67146FE0209259D0ae) |
 | cUSDCMock (ERC-7984, deployed by Zama)    | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
 | USDCMock (ERC-20 underlying, public mint) | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) |
 
@@ -81,7 +81,7 @@ Requires Node.js 22.23.4 or newer.
 # Contracts
 npm install
 npm run compile
-npm test                 # 21 FHEVM mock tests and 5 gas budget tests
+npm test                 # 21 FHEVM mock tests and 8 testnet script tests
 npm run lint
 
 # Web app
@@ -92,15 +92,15 @@ npm run dev
 npm test && npm run typecheck && npm run lint && npm run build
 ```
 
-Set `NEXT_PUBLIC_VAULT_ADDRESS` to the deployed vault and use the token addresses above for `NEXT_PUBLIC_TOKEN_ADDRESS` and `NEXT_PUBLIC_UNDERLYING_ADDRESS`. The app uses the SDK's public BSC testnet RPC unless you set `NEXT_PUBLIC_BSC_RPC_URL`. Set the server-only variables `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for mock registrations and the activity log. Those endpoints return HTTP 503 when Redis is unconfigured.
+Set `NEXT_PUBLIC_VAULT_ADDRESS` to `0xa06dD56B57275B903ccF0d67146FE0209259D0ae` and use the token addresses above for `NEXT_PUBLIC_TOKEN_ADDRESS` and `NEXT_PUBLIC_UNDERLYING_ADDRESS`. The app uses the SDK's public BSC testnet RPC unless you set `NEXT_PUBLIC_BSC_RPC_URL`. Set the server-only variables `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for mock registrations and the activity log. Those endpoints return HTTP 503 when Redis is unconfigured.
 
 ### Deploy and run the testnet checks
 
 From the repository root, run `npx hardhat keystore list` in the same OS account you will use for deployment. Use `npx hardhat keystore set NAME` for each missing entry and enter its value at the private prompt. Use separate testnet wallets for the organizer (`BSC_TESTNET_PRIVATE_KEY`), promoters (`PROMOTER_A_PRIVATE_KEY`, `PROMOTER_B_PRIVATE_KEY`) and auditor (`AUDITOR_PRIVATE_KEY`). Set `BSC_TESTNET_RPC_URL` to a chain 97 endpoint.
 
-The organizer pays for deployment. Each script checks the organizer's balance before creating a campaign. It uses the current gas price and [simulated gas use](docs/HCU.md) with a 25% margin. Just before the claim, the E2E script estimates gas for promoter A, then transfers only the shortfall for that gas limit. Promoter B and the auditor only sign decryption requests.
+The organizer pays for deployment. Each script checks the organizer's balance before creating a campaign. It uses the current gas price and [measured gas use](docs/HCU.md) with a 25% margin. Just before the claim, the E2E script estimates gas for promoter A, then transfers only the shortfall for that gas limit. In the two-promoter script, promoter B and the auditor only sign decryption requests.
 
-At 0.1 gwei, the two-promoter run budgets up to 0.000565 tBNB after deployment. The separate 20-promoter test needs another 0.0014125 tBNB at that price. Allow for price changes and additional transactions when testing the browser app.
+At 0.1 gwei, the two-promoter run budgets up to 0.00058 tBNB after deployment. The separate 20-promoter test needs another 0.0014375 tBNB at that price. Allow for price changes and additional transactions when testing the browser app.
 
 ```sh
 npm run deploy:bscTestnet
@@ -114,7 +114,7 @@ After deployment, copy `CommissionVaultModule#CommissionVault` from `ignition/de
 
 - **Use case.** Performance-based pay where rates and budgets are commercial secrets. Influencer campaigns are the first case; sales commissions, delivery fees and affiliate programs have the same shape.
 - **Confidentiality design.** Encrypted arithmetic on shared state (rate × signups against a budget many people draw from), encrypted conditional payment with `FHE.select`, constant-shape batches, per-role ACL grants, and an honest public list of what still leaks.
-- **Functionality on BSC testnet.** The contract inherits `ZamaBscConfig`; the app uses the SDK `bscTestnet` preset and real cUSDCMock. Testnet evidence will be recorded in `docs/EVIDENCE.md`.
+- **Functionality on BSC testnet.** The contract inherits `ZamaBscConfig`. The app uses the SDK `bscTestnet` preset and real cUSDCMock. See [transaction receipts and browser checks](docs/EVIDENCE.md).
 - **UX.** Every action shows its state (encrypting, waiting for signature, pending transaction, waiting for decryption, done, error) with a BscScan link. Values are revealed only on click, with short-lived permits scoped to the vault and token.
 - **Mainnet readiness.** The same contract runs on BSC mainnet (chain 56 is in `ZamaBscConfig`) by changing the token address once an official ERC-7984 wrapper is listed there. No owner, no pause, no upgrade path, no admin route to funds.
 

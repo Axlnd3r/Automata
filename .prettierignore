@@ -13,6 +13,9 @@ dist
 node_modules
 types
 
+# Keep the generated BSC testnet deployment in Ignition's original format.
+ignition/deployments/chain-97/
+
 # files
 *.env
 *.log

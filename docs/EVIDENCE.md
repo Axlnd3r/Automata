@@ -1,35 +1,91 @@
 # Evidence
 
-BSC testnet (chain ID 97) · [BscScan](https://testnet.bscscan.com)
+**17 December 2026** · BSC testnet (chain ID 97) · [BscScan](https://testnet.bscscan.com)
 
-**17 December 2026** — The organizer's 0.001 tBNB covered deployment and the two-promoter flow in a simulation. The vault has not been deployed. No transaction receipts or decrypted results are available yet.
+Campaign #1 paid promoter A **6 cUSDCMock**. The organizer and aggregate auditor each decrypted **20 funded, 6 paid, 14 remaining**. Campaign #2 recorded 20 promoters in a single batch. [Gas and HCU breakdown](HCU.md).
 
 ## Contracts
 
-| Contract                   | Address                                                                                                                        | Deploy tx           |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
-| CommissionVault            | Awaiting deployment                                                                                                            | No transaction sent |
-| cUSDCMock (ERC-7984, Zama) | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | deployed by Zama    |
-| USDCMock (ERC-20, Zama)    | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | deployed by Zama    |
+| Contract                   | Address                                                                                                                        | Deploy tx                                                                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CommissionVault            | [`0xa06dD56B57275B903ccF0d67146FE0209259D0ae`](https://testnet.bscscan.com/address/0xa06dD56B57275B903ccF0d67146FE0209259D0ae) | [0x24600415799d64344184fdb082249d611ed5e7bc2b5f7b4ee9ef02ce27c4423c](https://testnet.bscscan.com/tx/0x24600415799d64344184fdb082249d611ed5e7bc2b5f7b4ee9ef02ce27c4423c) |
+| cUSDCMock (ERC-7984, Zama) | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | deployed by Zama                                                                                                                                                        |
+| USDCMock (ERC-20, Zama)    | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) | deployed by Zama                                                                                                                                                        |
 
-## Checks before deployment
-
-- At [block 148952327](https://testnet.bscscan.com/block/148952327), both token contracts returned six decimals. The wrapper returned `rate() = 1` and `underlying()` matched USDCMock in the [Zama registry](https://github.com/zama-ai/protocol-registry/blob/main/testnet.json).
-- At [block 148952718](https://testnet.bscscan.com/block/148952718), a constructor simulation with the production build and the cUSDCMock address returned 9,436 bytes of runtime code. See the [gas estimate](HCU.md).
-- With a temporary testnet account, `@zama-fhe/sdk` 3.9.2 encrypted 20,000,000 base units for cUSDCMock using the BSC testnet preset. The relayer returned one 32-byte handle and a 230-byte input proof. This check stopped before funding.
-- At [block 148954683](https://testnet.bscscan.com/block/148954683), the organizer held zero USDCMock. An `eth_call` simulating `mint` for 20 USDCMock from that address succeeded. No tokens were issued.
-- Ignition initially reported `Error HHE7: Configuration Variable "BSC_TESTNET_RPC_URL" not found.` With the public RPC it reported `Error HHE7: Configuration Variable "BSC_TESTNET_PRIVATE_KEY" not found.` The Hardhat keystore now contains all four wallet entries and the RPC. At [block 148953670](https://testnet.bscscan.com/block/148953670), each wallet held 0 tBNB.
+Hardhat Ignition deployed [CommissionVaultModule](../ignition/modules/CommissionVault.ts) at block 148963824 using solc 0.8.27, Cancun and 200 optimizer runs. The deployed code is 9,436 bytes. `TOKEN()` returned cUSDCMock. Its `underlying()` matched USDCMock, both tokens returned six decimals and the wrapper rate was 1. The [Ignition record](../ignition/deployments/chain-97/deployed_addresses.json) identifies the vault used by the scripts and the local app.
 
 ## End-to-end run
 
-`npm run e2e:bscTestnet` and `npm run hcu:bscTestnet` both stopped at `readVaultAddress` with `ENOENT` for `ignition/deployments/chain-97/deployed_addresses.json`. Ignition creates this file on deployment.
+| Role                   | Testnet wallet                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Organizer and verifier | [`0x67eC8764d2FBe354686076FD3727aFAc2B817956`](https://testnet.bscscan.com/address/0x67eC8764d2FBe354686076FD3727aFAc2B817956) |
+| Promoter A             | [`0x5Ca8E3A00d0BDBE5a0D5c55272CDF3E05Eba5b1d`](https://testnet.bscscan.com/address/0x5Ca8E3A00d0BDBE5a0D5c55272CDF3E05Eba5b1d) |
+| Promoter B             | [`0x485F6Df4E14c8D28c0C9BfaAcCb7f44b2F7AFd48`](https://testnet.bscscan.com/address/0x485F6Df4E14c8D28c0C9BfaAcCb7f44b2F7AFd48) |
+| Aggregate auditor      | [`0xbE2947674CF6b20A4C1dc1A89Cf6505043Ad6433`](https://testnet.bscscan.com/address/0xbE2947674CF6b20A4C1dc1A89Cf6505043Ad6433) |
 
-After the organizer received testnet funds, an unsigned `eth_simulateV1` run used the state at [block 148958549](https://testnet.bscscan.com/block/148958549) with transaction validation enabled and no balance overrides. All 11 simulated calls succeeded, including deployment, wrapping, funding, the batch, claim and aggregate auditor grant. The simulation used 6,698,186 gas at 0.1 gwei. It allocated 0.00010853 tBNB to promoter A just before the claim, using the simulated claim gas plus 25%. The real organizer balance remained 0.001 tBNB.
+The encrypted rates were 2 and 3 cUSDCMock per signup. Epoch 1 submitted the counts `[3, 1]` in promoter order. The table discloses selected test values for reproducibility. BscScan shows transaction metadata, public mint and wrap amounts, and ciphertext handles. Decrypted results came from authorized wallets via `@zama-fhe/sdk` 3.9.2.
 
-The [gas breakdown](HCU.md) also covers the separate 20-promoter test. Simulations do not produce transaction hashes or test whether the coprocessor and KMS can return decrypted values.
+| Step | Function                         | Tx hash                                                                                                                                                                 | Gas used | Result and reader                                                                   |
+| ---- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------: | ----------------------------------------------------------------------------------- |
+| 1    | createCampaign                   | [0xe08099a71f22bb6a9e57ceec2d75d8d6eb32f1d015b895b523fd70c59d14fa47](https://testnet.bscscan.com/tx/0xe08099a71f22bb6a9e57ceec2d75d8d6eb32f1d015b895b523fd70c59d14fa47) |   353451 | Campaign #1, organizer is the verifier.                                             |
+| 2    | addPromoters                     | [0x086eb830fa1902ae64097440e138e42a7a69327017fce11c242d0cbf3b8823d8](https://testnet.bscscan.com/tx/0x086eb830fa1902ae64097440e138e42a7a69327017fce11c242d0cbf3b8823d8) |  1023533 | A decrypted rate 2. B later decrypted rate 3 in Chrome.                             |
+| 3    | USDCMock.mint                    | [0x500855ea90662685d10dd7dabb00eb0f743fdaa5a07df6dc5bb46ed210e6c5c1](https://testnet.bscscan.com/tx/0x500855ea90662685d10dd7dabb00eb0f743fdaa5a07df6dc5bb46ed210e6c5c1) |    52575 | 20 USDCMock minted (public).                                                        |
+| 3    | USDCMock.approve                 | [0xecf4c4fa169032fb8b004e7f625ae0f016d372ea37c363192477ff767a154ad5](https://testnet.bscscan.com/tx/0xecf4c4fa169032fb8b004e7f625ae0f016d372ea37c363192477ff767a154ad5) |    46892 | Approved the wrapper for 20 USDCMock (public).                                      |
+| 3    | shield                           | [0xfd86f93edaca87b8442648b9fe295125c51dd3656d27f7d6915d3d26a6b047d7](https://testnet.bscscan.com/tx/0xfd86f93edaca87b8442648b9fe295125c51dd3656d27f7d6915d3d26a6b047d7) |   374961 | Wrapped 20 USDCMock into cUSDCMock (public).                                        |
+| 4    | confidentialTransferAndCall      | [0xaf0fc6689fd2329672d1fddb728630b27e82202caf8c3ed203d37736c19cf562](https://testnet.bscscan.com/tx/0xaf0fc6689fd2329672d1fddb728630b27e82202caf8c3ed203d37736c19cf562) |  1082263 | Organizer decrypted budget 20.                                                      |
+| 5    | recordBatch                      | [0x5bb64933d81b58a46979f25086e2cbab08fb33f294bc13de92c799d52c721e05](https://testnet.bscscan.com/tx/0x5bb64933d81b58a46979f25086e2cbab08fb33f294bc13de92c799d52c721e05) |   546089 | A decrypted 3 pending referrals. B later decrypted 1 in Chrome.                     |
+| 6    | tBNB to promoter A for claim gas | [0x31d62e03a37a5f59684121229e5b9095b21d79592ce652274341b5f1ce5db954](https://testnet.bscscan.com/tx/0x31d62e03a37a5f59684121229e5b9095b21d79592ce652274341b5f1ce5db954) |    21000 | 0.0001185824 tBNB to A for claim gas.                                               |
+| 6    | claim                            | [0x5d702475bd02694bf954af80a84869f5dfd2e0caf42224fe6cd1e1b538c57bc6](https://testnet.bscscan.com/tx/0x5d702475bd02694bf954af80a84869f5dfd2e0caf42224fe6cd1e1b538c57bc6) |   938620 | A decrypted paidTo = 6 and a balance increase of 6 cUSDCMock.                       |
+| 7    | grantAuditor                     | [0xa193dfc18a58604d071883f4a9dadd9ac657df9bdc679d5b0c0d1a9b9d6d78db](https://testnet.bscscan.com/tx/0xa193dfc18a58604d071883f4a9dadd9ac657df9bdc679d5b0c0d1a9b9d6d78db) |   196579 | Organizer and aggregate auditor each decrypted budget 14, funded 20, paid 6.        |
+| 8    | Decryption check                 | n/a                                                                                                                                                                     |      n/a | Promoter B and the aggregate auditor each received `NotEntitledError` for A's rate. |
+| HCU  | createCampaign                   | [0xa31c3215780c0ac4781c2f3cc441ed9895b9ebf7aea6ccc2d9453029ef56ff02](https://testnet.bscscan.com/tx/0xa31c3215780c0ac4781c2f3cc441ed9895b9ebf7aea6ccc2d9453029ef56ff02) |   336351 | Campaign #2, no funds or claims.                                                    |
+| HCU  | addPromoters (20)                | [0xb07b5450a6b680a3b4767d895d3c4997f176c3d4961f6dc18377b67657633133](https://testnet.bscscan.com/tx/0xb07b5450a6b680a3b4767d895d3c4997f176c3d4961f6dc18377b67657633133) |  7461771 | 20 rates in one encrypted input.                                                    |
+| HCU  | recordBatch (20)                 | [0xf763779433a1c4d1af057e77391dee44405c87196e444157e50bacc6a230856e](https://testnet.bscscan.com/tx/0xf763779433a1c4d1af057e77391dee44405c87196e444157e50bacc6a230856e) |  3576278 | Epoch 1, 20 counts in one encrypted input.                                          |
+
+### How the run resumed
+
+- After `createCampaign`, `scripts/e2e-testnet.ts` stopped with `Encryption failed - HTTP request failed. - HTTP request failed. - HTTP request failed. - fetch failed`. Windows DNS returned `ENOTFOUND` for Zama's public key storage host. The retry used the address resolved by WSL for that host in the test process, with TLS verification enabled.
+- After `recordBatch`, the script reported `pending A (promoter A): expected an integer, got 3.` The SDK returned a number for the encrypted 32-bit count. [The regression test](../test/TestnetSession.ts) covers the conversion to bigint.
+- Local continuations of the E2E script reused the creation receipt, then checked the existing organizer, promoter order, epoch, rate, pending count and pre-claim totals before proceeding. Neither funding nor the batch was repeated. `scripts/hcu-testnet.ts` ran separately for campaign #2. Each transaction above was checked against a successful RPC receipt.
 
 ## Browser
 
-Chromium 130 opened the production build with a temporary viem wallet connected through a read-only injected provider. The app showed BSC testnet, defaulted the verifier to the connected account, rejected an invalid address and reversed deadlines, and disconnected successfully.
+Chrome 158.0.8127.109 ran the production build on localhost. An injected EIP-1193 test provider forwarded approved requests to viem wallets unlocked locally from the Hardhat keystore. The browser and Next.js server did not receive the wallet private keys. No browser extension was used.
 
-Organizer, Promoter, Auditor and Public view could not load campaigns. The temporary vault address returned `0x` for `campaignCount()`. The registrations API returned HTTP 503 because the Upstash settings were absent. The browser did not sign a permit or send a transaction.
+### Campaign #1
+
+Each of the four project wallets signed a one-day Zama permit covering the vault and cUSDCMock. In separate browser contexts, the app hid values until **Reveal**, reused the permit for subsequent values and hid the results again on disconnect.
+
+| View              | Values revealed                                              |
+| ----------------- | ------------------------------------------------------------ |
+| Organizer         | 14 remaining, 20 funded, 6 paid                              |
+| Promoter A        | Rate 2, pending 0, paid 6, balance 6 cUSDCMock               |
+| Promoter B        | Rate 3, pending 1                                            |
+| Aggregate auditor | 14 remaining, 20 funded, 6 paid. No individual values shown. |
+
+Without a wallet, the public view showed seven encrypted handles in the access checker. The ACL allowed A to read A's rate, denied B and the auditor that same rate, and allowed the auditor to read the remaining budget.
+
+### Campaign #3
+
+The browser used a separate campaign to preserve the results of the two-promoter run. The verifier used the organizer wallet. A second browser context submitted a mock signup through B's referral link.
+
+The unconfigured app returned HTTP 503 from the nonce endpoint. For the browser test, the installed Upstash client used a temporary local Redis 7 instance through a test REST adapter. Hosted Upstash was not tested. The first verifier list request returned HTTP 502 because raw `HGETALL` results included field IDs. After [the fix](DECISIONS.md) and a production rebuild, the verifier retried against the existing registration.
+
+The organizer signed separate requests to list, verify and mark registrations. Redis contained exactly one registration marked `batched` at epoch 1. The public activity endpoint returned seven entries, including the matching claim hash. The browser submitted the contract calls below. The test runner sent the gas top-up to B from the organizer wallet.
+
+| Function                         | Tx hash                                                                                                                                                                 | Gas used | Result                                         |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------: | ---------------------------------------------- |
+| createCampaign                   | [0xf8cbe13dd4db5371f37aeceb6cf71aed4e7c45d101a46337bc2b94d8ff085ac3](https://testnet.bscscan.com/tx/0xf8cbe13dd4db5371f37aeceb6cf71aed4e7c45d101a46337bc2b94d8ff085ac3) |   336351 | Campaign #3, organizer as verifier.            |
+| addPromoters                     | [0x9610ce10c150dafe967ad1902b3a834b76ea8c09bfd2b93ba628c60ef30a1db5](https://testnet.bscscan.com/tx/0x9610ce10c150dafe967ad1902b3a834b76ea8c09bfd2b93ba628c60ef30a1db5) |   675409 | B added at a rate of 3 cUSDCMock.              |
+| mint                             | [0x73bd3b4f74d1e01d1af0bc0d23dfcce6bed7b37c65cd5398f5182f2bec58eff5](https://testnet.bscscan.com/tx/0x73bd3b4f74d1e01d1af0bc0d23dfcce6bed7b37c65cd5398f5182f2bec58eff5) |    52575 | 100 USDCMock minted to the organizer.          |
+| approve                          | [0xd755f5605367099cdee81b12b4c38abbc0433288f24bb5d8b4cc6e6d9c772b05](https://testnet.bscscan.com/tx/0xd755f5605367099cdee81b12b4c38abbc0433288f24bb5d8b4cc6e6d9c772b05) |    46880 | Allowance of 4 USDCMock.                       |
+| wrap                             | [0x7d71d681d61e2b03804efea8759d1103d8916b52635ae33ff9f3867e08536715](https://testnet.bscscan.com/tx/0x7d71d681d61e2b03804efea8759d1103d8916b52635ae33ff9f3867e08536715) |   354348 | 4 USDCMock shielded.                           |
+| confidentialTransferAndCall      | [0x4f67ff3bb2d1c4979d6153cab77bc89bf51ffc718f6ffb8347a94c8b134078d4](https://testnet.bscscan.com/tx/0x4f67ff3bb2d1c4979d6153cab77bc89bf51ffc718f6ffb8347a94c8b134078d4) |  1056874 | Organizer decrypted budget 3 cUSDCMock.        |
+| recordBatch                      | [0xc761e238920a6f889e8646a19c39d1be9965946c4abff95d962b836e27e5594e](https://testnet.bscscan.com/tx/0xc761e238920a6f889e8646a19c39d1be9965946c4abff95d962b836e27e5594e) |   387309 | One verified signup for B in epoch 1.          |
+| grantAuditor                     | [0x8967bae3e7672be895bae3efeb0cd114f2de0f3ad9a501fa7782c6c4eca0e73d](https://testnet.bscscan.com/tx/0x8967bae3e7672be895bae3efeb0cd114f2de0f3ad9a501fa7782c6c4eca0e73d) |   170679 | Aggregate access.                              |
+| tBNB to promoter B for claim gas | [0x6ae1f787dfc634755cae9b3063ac600beb52618f5c3ed7ba31dc6cf31445489b](https://testnet.bscscan.com/tx/0x6ae1f787dfc634755cae9b3063ac600beb52618f5c3ed7ba31dc6cf31445489b) |    21000 | Organizer sent 0.0001267382 tBNB to B for gas. |
+| claim                            | [0xb7186fb424a2accd668a6587672659424a91383e2602a067e1cd47dd4d960252](https://testnet.bscscan.com/tx/0xb7186fb424a2accd668a6587672659424a91383e2602a067e1cd47dd4d960252) |  1003352 | Chrome displayed “Paid 3.00 cUSDCMock.” for B. |
+
+All 24 unique receipts across the three campaigns and deployment returned success. Combined gas fees were **0.0022309471 tBNB**. At [block 148968038](https://testnet.bscscan.com/block/148968038), the four wallets held a combined 0.0987690529 tBNB, matching the initial 0.101 tBNB minus those fees. All three campaigns had reached epoch 1.
+
+The temporary Redis instance was removed after the run. The mock registration and local activity list were ephemeral. The transactions remain on BSC testnet.

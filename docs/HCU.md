@@ -54,3 +54,22 @@ Simulasi awal memperkirakan 6.698.174 gas untuk deploy dan E2E serta 11.255.024 
 | Kampanye #2           |  11.374.400 |     11.500.000 |                         0,0014375 tBNB |
 
 Tepat sebelum klaim, skrip meminta estimasi gas terbaru dan hanya mengirim kekurangan saldo A. Estimasi aktual dan harga gas bisa berubah setiap kali skrip dijalankan.
+
+## Uji browser tambahan
+
+Kampanye #3 memakai satu promotor, satu pendaftaran tiruan, dan satu klaim. Pengukuran memakai metode yang sama. Pengiriman gas ke B dilakukan oleh skrip pendamping.
+
+| Transaksi                        | Gas terukur | Log executor | HCU global | Kedalaman HCU | Tx hash                                                                                                                                                                 |
+| -------------------------------- | ----------: | -----------: | ---------: | ------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| createCampaign                   |     336.351 |            3 |         96 |            32 | [0xf8cbe13dd4db5371f37aeceb6cf71aed4e7c45d101a46337bc2b94d8ff085ac3](https://testnet.bscscan.com/tx/0xf8cbe13dd4db5371f37aeceb6cf71aed4e7c45d101a46337bc2b94d8ff085ac3) |
+| addPromoters                     |     675.409 |            4 |    150.064 |       150.000 | [0x9610ce10c150dafe967ad1902b3a834b76ea8c09bfd2b93ba628c60ef30a1db5](https://testnet.bscscan.com/tx/0x9610ce10c150dafe967ad1902b3a834b76ea8c09bfd2b93ba628c60ef30a1db5) |
+| mint                             |      52.575 |            0 |          0 |             0 | [0x73bd3b4f74d1e01d1af0bc0d23dfcce6bed7b37c65cd5398f5182f2bec58eff5](https://testnet.bscscan.com/tx/0x73bd3b4f74d1e01d1af0bc0d23dfcce6bed7b37c65cd5398f5182f2bec58eff5) |
+| approve                          |      46.880 |            0 |          0 |             0 | [0xd755f5605367099cdee81b12b4c38abbc0433288f24bb5d8b4cc6e6d9c772b05](https://testnet.bscscan.com/tx/0xd755f5605367099cdee81b12b4c38abbc0433288f24bb5d8b4cc6e6d9c772b05) |
+| wrap                             |     354.348 |            7 |    586.064 |       531.032 | [0x7d71d681d61e2b03804efea8759d1103d8916b52635ae33ff9f3867e08536715](https://testnet.bscscan.com/tx/0x7d71d681d61e2b03804efea8759d1103d8916b52635ae33ff9f3867e08536715) |
+| confidentialTransferAndCall      |   1.056.874 |           19 |  1.713.128 |       738.000 | [0x4f67ff3bb2d1c4979d6153cab77bc89bf51ffc718f6ffb8347a94c8b134078d4](https://testnet.bscscan.com/tx/0x4f67ff3bb2d1c4979d6153cab77bc89bf51ffc718f6ffb8347a94c8b134078d4) |
+| recordBatch                      |     387.309 |            3 |    242.000 |       242.000 | [0xc761e238920a6f889e8646a19c39d1be9965946c4abff95d962b836e27e5594e](https://testnet.bscscan.com/tx/0xc761e238920a6f889e8646a19c39d1be9965946c4abff95d962b836e27e5594e) |
+| grantAuditor                     |     170.679 |            0 |          0 |             0 | [0x8967bae3e7672be895bae3efeb0cd114f2de0f3ad9a501fa7782c6c4eca0e73d](https://testnet.bscscan.com/tx/0x8967bae3e7672be895bae3efeb0cd114f2de0f3ad9a501fa7782c6c4eca0e73d) |
+| tBNB to promoter B for claim gas |      21.000 |            0 |          0 |             0 | [0x6ae1f787dfc634755cae9b3063ac600beb52618f5c3ed7ba31dc6cf31445489b](https://testnet.bscscan.com/tx/0x6ae1f787dfc634755cae9b3063ac600beb52618f5c3ed7ba31dc6cf31445489b) |
+| claim                            |   1.003.352 |           18 |  2.047.160 |     1.182.032 | [0xb7186fb424a2accd668a6587672659424a91383e2602a067e1cd47dd4d960252](https://testnet.bscscan.com/tx/0xb7186fb424a2accd668a6587672659424a91383e2602a067e1cd47dd4d960252) |
+
+Biaya tambahan kampanye #3 mencapai 4.104.777 gas (0,0004104777 tBNB). Total 24 transaksi termasuk deploy mencapai **22.309.471 gas (0,0022309471 tBNB)** pada 0,1 gwei.

@@ -17,6 +17,7 @@ deployments
 !ignition/deployments/
 ignition/deployments/*
 !ignition/deployments/chain-97/
+!ignition/deployments/chain-97/artifacts/
 tmp
 
 # files
