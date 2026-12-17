@@ -17,6 +17,7 @@ BSC testnet (chain ID 97) · [BscScan](https://testnet.bscscan.com)
 - At [block 148952327](https://testnet.bscscan.com/block/148952327), both token contracts returned six decimals. The wrapper returned `rate() = 1` and `underlying()` matched USDCMock in the [Zama registry](https://github.com/zama-ai/protocol-registry/blob/main/testnet.json).
 - At [block 148952718](https://testnet.bscscan.com/block/148952718), a constructor simulation with the production build and the cUSDCMock address returned 9,436 bytes of runtime code. See the [gas estimate](HCU.md).
 - With a temporary testnet account, `@zama-fhe/sdk` 3.9.2 encrypted 20,000,000 base units for cUSDCMock using the BSC testnet preset. The relayer returned one 32-byte handle and a 230-byte input proof. This check stopped before funding.
+- At [block 148954683](https://testnet.bscscan.com/block/148954683), the organizer held zero USDCMock. An `eth_call` simulating `mint` for 20 USDCMock from that address succeeded. No tokens were issued.
 - Ignition initially reported `Error HHE7: Configuration Variable "BSC_TESTNET_RPC_URL" not found.` With the public RPC it reported `Error HHE7: Configuration Variable "BSC_TESTNET_PRIVATE_KEY" not found.` The Hardhat keystore now contains all four wallet entries and the RPC. At [block 148953670](https://testnet.bscscan.com/block/148953670), each wallet held 0 tBNB.
 
 ## End-to-end run
