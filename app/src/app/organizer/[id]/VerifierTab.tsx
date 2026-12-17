@@ -35,6 +35,7 @@ export function VerifierTab({ id, campaign, promoters, account, now }: TabProps)
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
   const [pendingMark, setPendingMark] = useState<PendingMark>();
+  const [submittedEpoch, setSubmittedEpoch] = useState<number>();
 
   if (campaign.verifier !== account) {
     return <p className="text-sm text-muted">Only the verifier ({shortHex(campaign.verifier)}) can record referrals.</p>;
@@ -72,6 +73,8 @@ export function VerifierTab({ id, campaign, promoters, account, now }: TabProps)
   async function sendBatch() {
     if (!plan || plan.includedIds.length === 0) return;
     const ids = plan.includedIds;
+    // Refetching lastEpoch advances the form while the previous receipt is still visible.
+    setSubmittedEpoch(epoch);
     const receipt = await action.run(async (steps) => {
       steps.encrypting();
       // The whole vector is one encrypted input bound to the vault and the verifier (BLUEPRINT 8.3).
@@ -192,7 +195,10 @@ export function VerifierTab({ id, campaign, promoters, account, now }: TabProps)
                 >
                   Encrypt and send batch ({plan?.includedIds.length ?? 0} signups)
                 </button>
-                <ActionStatus state={action.state} doneMessage={`Epoch ${epoch} recorded.`} />
+                <ActionStatus
+                  state={action.state}
+                  doneMessage={submittedEpoch === undefined ? "Batch recorded." : `Epoch ${submittedEpoch} recorded.`}
+                />
               </div>
             )}
           </section>
