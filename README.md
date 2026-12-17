@@ -63,6 +63,8 @@ You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BN
 
 The mock tests compute in cleartext. On BSC testnet, promoter A claimed 6 cUSDCMock. The organizer and aggregate auditor each decrypted 20 funded, 6 paid and 14 remaining. A second campaign recorded all 20 promoters in one batch. The Chrome test used a third campaign and temporary local Redis. Promoter B claimed 3 cUSDCMock for one verified signup.
 
+The [demo transcript](docs/submission/PITCH.md) follows [campaign #4](docs/EVIDENCE.md#campaign-4). Five mock signups produced one encrypted batch for three promoters, including a zero count. Promoter A claimed 6 cUSDCMock. Promoter B could see the claim but could not decrypt A's rate. Run the app locally and open `/public/4` to inspect the current handles and check permissions without connecting a wallet. The original mock registration store and activity log were temporary.
+
 ## Contracts on BSC testnet
 
 | Contract                                  | Address                                                                                                                        |

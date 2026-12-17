@@ -73,3 +73,23 @@ Kampanye #3 memakai satu promotor, satu pendaftaran tiruan, dan satu klaim. Peng
 | claim                            |   1.003.352 |           18 |  2.047.160 |     1.182.032 | [0xb7186fb424a2accd668a6587672659424a91383e2602a067e1cd47dd4d960252](https://testnet.bscscan.com/tx/0xb7186fb424a2accd668a6587672659424a91383e2602a067e1cd47dd4d960252) |
 
 Biaya tambahan kampanye #3 mencapai 4.104.777 gas (0,0004104777 tBNB). Total 24 transaksi termasuk deploy mencapai **22.309.471 gas (0,0022309471 tBNB)** pada 0,1 gwei.
+
+## Rekaman T10, kampanye #4
+
+Sembilan receipt sukses di chain 97 pada 17 Desember 2026. Perhitungan memakai metode yang sama dengan T3. Seluruh 67 log executor berasal dari transaksi di bawah ini. [Hasil dekripsi dan pemeriksaan ACL](EVIDENCE.md#campaign-4) dicatat terpisah.
+
+| Transaksi                        | Gas terukur | Log executor | HCU global | Kedalaman HCU | Tx hash                                                                                                                                                                 |
+| -------------------------------- | ----------: | -----------: | ---------: | ------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| createCampaign                   |     336.351 |            3 |         96 |            32 | [0x1d49acee4721e1630126e4affd4b618132513707bbe38f80d68ff1a130c752f9](https://testnet.bscscan.com/tx/0x1d49acee4721e1630126e4affd4b618132513707bbe38f80d68ff1a130c752f9) |
+| addPromoters                     |   1.372.555 |           12 |    450.192 |       150.000 | [0x1a63a0f584a5173bacd2dc55f97e17d67875a0aff504863f02ec925c31c01b10](https://testnet.bscscan.com/tx/0x1a63a0f584a5173bacd2dc55f97e17d67875a0aff504863f02ec925c31c01b10) |
+| approve                          |      46.904 |            0 |          0 |             0 | [0x298c0e534f1113a6ab7283c68e0beaa849c2420e02f9d4513508f4f76562b03e](https://testnet.bscscan.com/tx/0x298c0e534f1113a6ab7283c68e0beaa849c2420e02f9d4513508f4f76562b03e) |
+| wrap                             |     354.372 |            7 |    586.064 |       531.032 | [0x79a5bc56db2aefb562441e36741e2978435f9441c7d2818a57d65c89068be1d2](https://testnet.bscscan.com/tx/0x79a5bc56db2aefb562441e36741e2978435f9441c7d2818a57d65c89068be1d2) |
+| confidentialTransferAndCall      |   1.056.874 |           19 |  1.713.128 |       738.000 | [0xcdfeced0ce7f7e6b4413fe5a8ebd0e2ec63053fac603a360088d22d91357bf32](https://testnet.bscscan.com/tx/0xcdfeced0ce7f7e6b4413fe5a8ebd0e2ec63053fac603a360088d22d91357bf32) |
+| recordBatch                      |     705.814 |            9 |    726.000 |       242.000 | [0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3](https://testnet.bscscan.com/tx/0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3) |
+| grantAuditor                     |     170.679 |            0 |          0 |             0 | [0xc738e1a115a6fd450978f9aab9d45e5ed8b5b89ddda030b8857e500abf21bea2](https://testnet.bscscan.com/tx/0xc738e1a115a6fd450978f9aab9d45e5ed8b5b89ddda030b8857e500abf21bea2) |
+| tBNB to promoter A for claim gas |      21.000 |            0 |          0 |             0 | [0x1f03ef273571b00612e6e7e3f4e89a5e93df2051b2adb4e21dc1fab03ebb9f9f](https://testnet.bscscan.com/tx/0x1f03ef273571b00612e6e7e3f4e89a5e93df2051b2adb4e21dc1fab03ebb9f9f) |
+| claim                            |     977.951 |           17 |  2.047.128 |     1.182.032 | [0x0ba4c155cfcc960968fd681187a586205806f51a2f9e84d4954aaa95b8e68a51](https://testnet.bscscan.com/tx/0x0ba4c155cfcc960968fd681187a586205806f51a2f9e84d4954aaa95b8e68a51) |
+
+- `recordBatch` memakai 726.000 HCU global dan kedalaman 242.000 untuk tiga promotor, termasuk satu dengan nol referral.
+- Kampanye #4 memakai **5.042.500 gas (0,00050425 tBNB)** pada harga efektif 0,1 gwei. Transfer 0,0000988174 tBNB ke A adalah perpindahan saldo antardompet proyek. Bahkan dengan menghitung seluruh transfer tersebut di atas biaya gas, jumlahnya 0,0006030674 tBNB, di bawah batas 0,002 tBNB untuk T10.
+- Total 33 transaksi termasuk deploy mencapai **27.351.971 gas (0,0027351971 tBNB)**.

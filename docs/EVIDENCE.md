@@ -89,3 +89,28 @@ The organizer signed separate requests to list, verify and mark registrations. R
 All 24 unique receipts across the three campaigns and deployment returned success. Combined gas fees were **0.0022309471 tBNB**. At [block 148968038](https://testnet.bscscan.com/block/148968038), the four wallets held a combined 0.0987690529 tBNB, matching the initial 0.101 tBNB minus those fees. All three campaigns had reached epoch 1.
 
 The temporary Redis instance was removed after the run. The mock registration and local activity list were ephemeral. The transactions remain on BSC testnet.
+
+### Campaign #4
+
+The [three-minute walkthrough](submission/PITCH.md) uses a separate campaign on the same vault. Chrome 158 used a local injected wallet provider backed by project testnet accounts. The organizer, promoters A and B and the aggregate auditor signed one-day permits scoped to the vault and token. Promoter C was a temporary test address, [`0x8A092B005Aa19BdAFf4326b210901a7A8adD2BbB`](https://testnet.bscscan.com/address/0x8A092B005Aa19BdAFf4326b210901a7A8adD2BbB), with zero referrals and no claim.
+
+The first browser run timed out while waiting for the budget to appear after funding. The second session resumed campaign #4, checked the promoter order and epoch, then revealed the existing budget. No transaction was repeated. The table combines public receipt data with intentionally disclosed test inputs and wallet results. The encrypted amounts cannot be read from the receipts alone.
+
+| Operation                   |     Block | Transaction                                                                                                                                                             | Observed result                                         |
+| --------------------------- | --------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| createCampaign              | 148969943 | [0x1d49acee4721e1630126e4affd4b618132513707bbe38f80d68ff1a130c752f9](https://testnet.bscscan.com/tx/0x1d49acee4721e1630126e4affd4b618132513707bbe38f80d68ff1a130c752f9) | Organizer is also the verifier.                         |
+| addPromoters                | 148970076 | [0x1a63a0f584a5173bacd2dc55f97e17d67875a0aff504863f02ec925c31c01b10](https://testnet.bscscan.com/tx/0x1a63a0f584a5173bacd2dc55f97e17d67875a0aff504863f02ec925c31c01b10) | Three test addresses and encrypted rates of 2, 3 and 4. |
+| approve                     | 148970118 | [0x298c0e534f1113a6ab7283c68e0beaa849c2420e02f9d4513508f4f76562b03e](https://testnet.bscscan.com/tx/0x298c0e534f1113a6ab7283c68e0beaa849c2420e02f9d4513508f4f76562b03e) | Allowance for 25 USDCMock.                              |
+| wrap                        | 148970132 | [0x79a5bc56db2aefb562441e36741e2978435f9441c7d2818a57d65c89068be1d2](https://testnet.bscscan.com/tx/0x79a5bc56db2aefb562441e36741e2978435f9441c7d2818a57d65c89068be1d2) | Public transfer of 25 USDCMock to the wrapper.          |
+| confidentialTransferAndCall | 148970194 | [0xcdfeced0ce7f7e6b4413fe5a8ebd0e2ec63053fac603a360088d22d91357bf32](https://testnet.bscscan.com/tx/0xcdfeced0ce7f7e6b4413fe5a8ebd0e2ec63053fac603a360088d22d91357bf32) | Organizer revealed a budget of 20 cUSDCMock.            |
+| recordBatch                 | 148971794 | [0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3](https://testnet.bscscan.com/tx/0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3) | Epoch 1 includes all three promoters.                   |
+| grantAuditor                | 148971847 | [0xc738e1a115a6fd450978f9aab9d45e5ed8b5b89ddda030b8857e500abf21bea2](https://testnet.bscscan.com/tx/0xc738e1a115a6fd450978f9aab9d45e5ed8b5b89ddda030b8857e500abf21bea2) | Aggregate scope for the project auditor.                |
+| Claim gas for A             | 148971876 | [0x1f03ef273571b00612e6e7e3f4e89a5e93df2051b2adb4e21dc1fab03ebb9f9f](https://testnet.bscscan.com/tx/0x1f03ef273571b00612e6e7e3f4e89a5e93df2051b2adb4e21dc1fab03ebb9f9f) | Organizer sent 0.0000988174 tBNB to A for gas.          |
+| claim                       | 148971961 | [0x0ba4c155cfcc960968fd681187a586205806f51a2f9e84d4954aaa95b8e68a51](https://testnet.bscscan.com/tx/0x0ba4c155cfcc960968fd681187a586205806f51a2f9e84d4954aaa95b8e68a51) | A saw “Paid 6.00 cUSDCMock.” in Chrome.                 |
+
+- Five mock registrations progressed from pending through verified to batched. Temporary local Redis held three for A and two for B, all at epoch 1. The verifier submitted the encrypted vector in A, B, C order, including C’s zero. The app listed seven activities. The approval and gas transfer are separate receipts.
+- The vault emitted `BatchRecorded` for campaign 4 and epoch 1. The original confirmation label advanced to 2 after refreshing the campaign. The [offline browser regression](submission/VERIFIER.md) verifies the fix. The video shows the public activity entry.
+- A revealed a rate of 2 and three pending referrals. After the claim, the aggregate auditor revealed 20 funded, 6 paid and 14 remaining. The wallet-free view displayed handles.
+- The onchain ACL allowed the organizer and A to read A’s rate. It denied B and the aggregate auditor. B also tried to decrypt A’s rate in Chrome and the network refused. The local Redis instance was removed after verification.
+
+All nine receipts succeeded. The four campaigns and deployment now have **33 unique successful transactions**. At [block 148972185](https://testnet.bscscan.com/block/148972185), the four project wallets held **0.0982648029 tBNB** combined, equal to 0.101 tBNB less 0.0027351971 tBNB in gas.
