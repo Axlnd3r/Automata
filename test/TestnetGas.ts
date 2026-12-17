@@ -10,12 +10,12 @@ void describe('BSC testnet gas budget', () => {
   const remaining = parseEther('0.001') - 2_212_914n * price;
 
   void it('allows the two-promoter run after deployment from 0.001 tBNB', () => {
-    assert.equal(checkGasBudget('e2e', price, remaining, 0n), parseEther('0.000565'));
+    assert.equal(checkGasBudget('e2e', price, remaining, 0n), parseEther('0.00058'));
   });
 
   void it('stops the 20-promoter run before creating a campaign if gas is short', () => {
     assert.throws(() => checkGasBudget('hcu', price, remaining), /hcu.*short by/);
-    assert.equal(checkGasBudget('hcu', price, parseEther('0.002')), parseEther('0.0014125'));
+    assert.equal(checkGasBudget('hcu', price, parseEther('0.002')), parseEther('0.0014375'));
   });
 
   void it('checks the current price and credits existing promoter funds', () => {

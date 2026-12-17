@@ -1,9 +1,9 @@
 import { formatEther } from 'viem';
 
-// Rounded up from the chain 97 simulation in docs/HCU.md. Deployment is a separate transaction.
-const ORGANIZER_GAS = 3_650_000n;
-const CLAIM_GAS = 870_000n;
-const FULL_BATCH_RUN_GAS = 11_300_000n;
+// Rounded up from the chain 97 receipts in docs/HCU.md. Deployment is a separate transaction.
+const ORGANIZER_GAS = 3_700_000n;
+const CLAIM_GAS = 940_000n;
+const FULL_BATCH_RUN_GAS = 11_500_000n;
 
 function withMargin(gas: bigint) {
   if (gas <= 0n) throw new Error('Invalid gas estimate. Check the BSC testnet RPC before retrying.');
