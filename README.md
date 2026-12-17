@@ -41,7 +41,7 @@ See [PRIVACY.md](PRIVACY.md) for the full model, the known leaks and the trust a
 
 ## Try it
 
-You need a browser wallet (for example MetaMask) on BSC testnet with a little tBNB from BNB Chain's official testnet faucet. Test USDCMock is minted from the app.
+You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BNB Chain's faucet guide](https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/) for funding options. You can mint test USDCMock from the app.
 
 1. **Organizer.** Open _Organizer_, connect, and create a campaign with two deadlines.
 2. **Promoters.** In the _Promoters_ tab add two or more promoter addresses with different rates. The rates are encrypted before they leave the browser.
@@ -54,22 +54,22 @@ You need a browser wallet (for example MetaMask) on BSC testnet with a little tB
 
 ## Status
 
-| Part                                                          | State                                                                                               |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Contract `CommissionVault`                                    | Complete. 21 tests (C1 to C21) pass on the Hardhat FHEVM mock                                       |
-| Web app (organizer, verifier, promoter, auditor, public view) | Complete. Lint, typecheck, 52 unit tests and production build pass                                  |
-| Deployment to BSC testnet                                     | Not yet. The vault address and transaction evidence will be in [docs/EVIDENCE.md](docs/EVIDENCE.md) |
-| Live demo URL                                                 | Not yet                                                                                             |
+| Part                                                          | State                                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Contract `CommissionVault`                                    | Complete. 21 tests (C1 to C21) pass on the Hardhat FHEVM mock                              |
+| Web app (organizer, verifier, promoter, auditor, public view) | Lint, typecheck, 52 unit tests and production build pass. Wallet transactions are pending. |
+| Deployment to BSC testnet                                     | Awaiting testnet gas. See [the checks performed so far](docs/EVIDENCE.md).                 |
+| Live demo URL                                                 | Not yet                                                                                    |
 
 Mock tests compute in cleartext, so they do not prove behaviour on BSC testnet. The testnet run is a separate step with its own evidence.
 
 ## Contracts on BSC testnet
 
-| Contract                                  | Address                                      |
-| ----------------------------------------- | -------------------------------------------- |
-| CommissionVault                           | Not deployed yet                             |
-| cUSDCMock (ERC-7984, deployed by Zama)    | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
-| USDCMock (ERC-20 underlying, public mint) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
+| Contract                                  | Address                                                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| CommissionVault                           | Not deployed yet                                                                                                               |
+| cUSDCMock (ERC-7984, deployed by Zama)    | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
+| USDCMock (ERC-20 underlying, public mint) | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) |
 
 Zama protocol contracts (ACL, coprocessor, KMS verifier) come from `ZamaBscConfig` in `@fhevm/solidity` and from the `bscTestnet` preset in `@zama-fhe/sdk`. They are not hardcoded.
 
@@ -92,15 +92,21 @@ npm run dev
 npm test && npm run typecheck && npm run lint && npm run build
 ```
 
-App variables: `NEXT_PUBLIC_VAULT_ADDRESS` (the deployed vault), `NEXT_PUBLIC_TOKEN_ADDRESS` and `NEXT_PUBLIC_UNDERLYING_ADDRESS` (above), optional `NEXT_PUBLIC_BSC_RPC_URL`, and `UPSTASH_REDIS_REST_URL` with `UPSTASH_REDIS_REST_TOKEN` for mock registrations and the activity log. The app shows a configuration page instead of failing silently when one is missing or invalid.
+Set `NEXT_PUBLIC_VAULT_ADDRESS` to the deployed vault and use the token addresses above for `NEXT_PUBLIC_TOKEN_ADDRESS` and `NEXT_PUBLIC_UNDERLYING_ADDRESS`. The app uses the SDK's public BSC testnet RPC unless you set `NEXT_PUBLIC_BSC_RPC_URL`. Set the server-only variables `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for mock registrations and the activity log. Those endpoints return HTTP 503 when Redis is unconfigured.
 
-Deploying the vault and running the end-to-end script needs four funded testnet keys in the Hardhat keystore (`npx hardhat keystore set BSC_TESTNET_PRIVATE_KEY`, and the same for `PROMOTER_A_PRIVATE_KEY`, `PROMOTER_B_PRIVATE_KEY`, `AUDITOR_PRIVATE_KEY`, plus `BSC_TESTNET_RPC_URL`):
+### Deploy and run the testnet checks
+
+From the repository root, run `npx hardhat keystore list` in the same OS account you will use for deployment. Use `npx hardhat keystore set NAME` for each missing entry and enter its value at the private prompt. Use separate testnet wallets for the organizer (`BSC_TESTNET_PRIVATE_KEY`), promoters (`PROMOTER_A_PRIVATE_KEY`, `PROMOTER_B_PRIVATE_KEY`) and auditor (`AUDITOR_PRIVATE_KEY`). Set `BSC_TESTNET_RPC_URL` to a chain 97 endpoint.
+
+The organizer needs gas for deployment and a balance of at least 0.02 tBNB when the E2E script starts. If promoter A holds less than 0.005 tBNB, the script sends 0.01 tBNB from the organizer for the claim. Promoter B and the auditor only sign decryption requests in this run.
 
 ```sh
 npm run deploy:bscTestnet
 npm run e2e:bscTestnet
 npm run hcu:bscTestnet
 ```
+
+After deployment, copy `CommissionVaultModule#CommissionVault` from `ignition/deployments/chain-97/deployed_addresses.json` into `NEXT_PUBLIC_VAULT_ADDRESS` in `app/.env.local`. Restart the dev server or rebuild the production app to pick up the new address.
 
 ## How this meets the Zama track criteria
 
