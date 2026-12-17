@@ -40,6 +40,13 @@ const ROLES = ['organizer', 'promoter A', 'promoter B', 'auditor'] as const;
 
 export const print = (line: string) => process.stdout.write(`${line}\n`);
 
+export function decryptedInteger(label: string, value: unknown): bigint {
+  // The SDK returns euint32 counts as numbers and euint64 token amounts as bigints.
+  if (typeof value === 'bigint' && value >= 0n) return value;
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return BigInt(value);
+  throw new Error(`${label}: expected an unsigned integer. Check the handle and SDK result type.`);
+}
+
 type EvidenceRow = { step: string; label: string; hash: Hex | null; gasUsed: bigint | null; result: string };
 
 async function readVaultAddress(root: string): Promise<Address> {
@@ -160,9 +167,7 @@ export async function openSession() {
     const values = await untilDecryptable(label, () =>
       who.sdk.decryption.decryptValues([{ encryptedValue: handle, contractAddress }]),
     );
-    const [value] = Object.values(values);
-    if (typeof value !== 'bigint') throw new Error(`${label}: expected an integer, got ${String(value)}.`);
-    return value;
+    return decryptedInteger(label, values[handle]);
   }
 
   async function expectNotEntitled(who: Actor, label: string, handle: Hex) {
