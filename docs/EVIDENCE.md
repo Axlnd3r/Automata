@@ -114,3 +114,9 @@ The first browser run timed out while waiting for the budget to appear after fun
 - The onchain ACL allowed the organizer and A to read A’s rate. It denied B and the aggregate auditor. B also tried to decrypt A’s rate in Chrome and the network refused. The local Redis instance was removed after verification.
 
 All nine receipts succeeded. The four campaigns and deployment now have **33 unique successful transactions**. At [block 148972185](https://testnet.bscscan.com/block/148972185), the four project wallets held **0.0982648029 tBNB** combined, equal to 0.101 tBNB less 0.0027351971 tBNB in gas.
+
+## Public claim replay, 30 December 2026
+
+The experimental [Claim Inspector](../reference/claim-audit/README.md) read the 33 public receipts above. The replay at [block 151441347](https://testnet.bscscan.com/block/151441347) covered the 18 vault-related receipts for campaigns 1, 3 and 4. It checked 162 executor operations against the rule sequence and matched 27 final state handles. The three individual claims contained 18, 18 and 17 executor operations. Campaign 2 had no claim.
+
+An independent run restricted to the six receipts for campaign 4 matched 60 operations and 12 handles at block 151441341. Replacing the budget debit operand with the requested transfer handle in a local copy caused rejection for each campaign. No transaction was sent. These checks establish consistency of the public operation links under the documented trust assumptions. They do not establish a positive transfer, the underlying amounts, or the accuracy of the off-chain registrations.

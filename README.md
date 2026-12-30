@@ -54,6 +54,8 @@ You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BN
 
 ## Status
 
+The experimental [Claim Inspector](reference/claim-audit/README.md) replays public receipt data for the three documented campaigns with claims. It checks which encrypted handles feed the accounting updates. A rule match leaves the payment outcome and amount undisclosed.
+
 | Part                                                          | State                                                                         |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Contract `CommissionVault`                                    | Complete. 21 tests (C1 to C21) pass on the Hardhat FHEVM mock                 |

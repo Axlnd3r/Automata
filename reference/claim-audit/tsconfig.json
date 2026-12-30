@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "module": "node20",
+    "target": "es2023",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "erasableSyntaxOnly": true
+  },
+  "include": ["*.ts"]
+}
