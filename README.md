@@ -58,12 +58,12 @@ The experimental [Claim Inspector](reference/claim-audit/README.md) replays publ
 
 | Part                                                          | State                                                                         |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Contract `CommissionVault`                                    | Complete. 21 tests (C1 to C21) pass on the Hardhat FHEVM mock                 |
-| Web app (organizer, verifier, promoter, auditor, public view) | 73 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                    |
+| Web app (organizer, verifier, promoter, auditor, public view) | 78 unit tests pass. Four project wallets signed decryption permits in Chrome. |
 | Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).     |
 | Live demo URL                                                 | Not yet                                                                       |
 
-The [wallet isolation regression](docs/EVIDENCE.md#wallet-isolation-30-december-2026) runs 42 checks in Chrome with simulated wallet and relayer services.
+The [claim regression tests](docs/EVIDENCE.md#claim-results-30-december-2026) cover exact base units, zero-rate settlements, short budgets and missing receipt state. The [wallet isolation regression](docs/EVIDENCE.md#wallet-isolation-30-december-2026) runs 42 checks in Chrome with simulated wallet and relayer services.
 
 The mock tests compute in cleartext. On BSC testnet, promoter A claimed 6 cUSDCMock. The organizer and aggregate auditor each decrypted 20 funded, 6 paid and 14 remaining. A second campaign recorded all 20 promoters in one batch. The Chrome test used a third campaign and temporary local Redis. Promoter B claimed 3 cUSDCMock for one verified signup.
 
@@ -87,7 +87,7 @@ Requires Node.js 22.23.4 or newer.
 # Contracts
 npm install
 npm run compile
-npm test                 # 21 FHEVM mock tests and 8 testnet script tests
+npm test                 # 26 FHEVM mock tests and 8 testnet script tests
 npm run lint
 
 # Web app

@@ -30,10 +30,14 @@ export function parseTokenAmount(input: string, decimals: number): bigint {
   return BigInt(whole) * 10n ** BigInt(decimals) + BigInt(fraction.padEnd(decimals, "0") || "0");
 }
 
-/** Formatter for cUSDCMock amounts; shows base units until the token's decimals have loaded. */
+/** Keep at least two decimals when available, and every non-zero digit of a revealed amount. */
 export function tokenFormatter(decimals: number | undefined): (amount: bigint) => string {
-  return (amount) =>
-    decimals === undefined ? `${amount.toString()} base units` : `${formatTokenAmount(amount, decimals)} cUSDCMock`;
+  return (amount) => {
+    if (decimals === undefined) return `${amount} base units`;
+    let digits = decimals;
+    for (let units = amount; digits > 2 && units % 10n === 0n; units /= 10n) digits--;
+    return `${formatTokenAmount(amount, decimals, digits)} cUSDCMock`;
+  };
 }
 
 /** Parses a route segment into a campaign ID (a positive integer), or undefined. */

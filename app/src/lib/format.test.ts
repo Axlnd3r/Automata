@@ -92,6 +92,27 @@ describe("parseCampaignId", () => {
 });
 
 describe("tokenFormatter", () => {
+  it("preserves exact cUSDCMock amounts at display boundaries", () => {
+    const format = tokenFormatter(6);
+    expect(format(0n)).toBe("0.00 cUSDCMock");
+    expect(format(1n)).toBe("0.000001 cUSDCMock");
+    expect(format(9_999n)).toBe("0.009999 cUSDCMock");
+    expect(format(10_000n)).toBe("0.01 cUSDCMock");
+    expect(format(1_000_010n)).toBe("1.00001 cUSDCMock");
+    expect(format(1_999_999n)).toBe("1.999999 cUSDCMock");
+    expect(format((1n << 64n) - 1n)).toBe("18446744073709.551615 cUSDCMock");
+  });
+
+  it("round-trips deterministic amounts at different token precisions", () => {
+    for (const decimals of [0, 1, 2, 6, 8, 18]) {
+      const format = tokenFormatter(decimals);
+      for (const value of [0n, 1n, 10n, 999n, 100_000n, 999_999n, 10n ** 18n, (1n << 64n) - 1n]) {
+        const numeric = format(value).split(" ")[0];
+        expect(parseTokenAmount(numeric, decimals)).toBe(value);
+      }
+    }
+  });
+
   it("formats with the token decimals once known", () => {
     expect(tokenFormatter(6)(2_500_000n)).toBe("2.50 cUSDCMock");
     expect(tokenFormatter(undefined)(5n)).toBe("5 base units");

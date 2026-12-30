@@ -46,11 +46,12 @@ function ClaimAction({ id, account, format, begin }: ClaimPanelProps & { begin: 
   async function claim() {
     if (!publicClient) return;
     const signal = begin();
-    const readPaid = () =>
+    const readHandle = (functionName: "paidTo" | "pendingReferralsOf", blockNumber: bigint) =>
       publicClient.readContract({
         address: VAULT,
         abi: commissionVaultAbi,
-        functionName: "paidTo",
+        functionName,
+        blockNumber,
         args: [id, account],
       });
 
@@ -60,14 +61,11 @@ function ClaimAction({ id, account, format, begin }: ClaimPanelProps & { begin: 
     try {
       if (permit.data !== true) await grant.mutateAsync([VAULT, TOKEN]);
       signal.throwIfAborted();
+      const beforeBlock = await publicClient.getBlockNumber({ cacheTime: 0 });
+      signal.throwIfAborted();
       const [pendingHandle, paidHandle] = await Promise.all([
-        publicClient.readContract({
-          address: VAULT,
-          abi: commissionVaultAbi,
-          functionName: "pendingReferralsOf",
-          args: [id, account],
-        }),
-        readPaid(),
+        readHandle("pendingReferralsOf", beforeBlock),
+        readHandle("paidTo", beforeBlock),
       ]);
       [pendingBefore, paidBefore] = await Promise.all([
         decryptWithRetry(sdk, pendingHandle, VAULT, 3, signal),
@@ -103,15 +101,23 @@ function ClaimAction({ id, account, format, begin }: ClaimPanelProps & { begin: 
 
     setStep({ phase: "decrypting" });
     try {
-      const paidAfter = await decryptWithRetry(sdk, await readPaid(), VAULT, 8, signal);
+      // A batch in a later block must not change the interpretation of the receipt.
+      const paidHandle = await readHandle("paidTo", receipt.blockNumber);
+      const paidAfter = await decryptWithRetry(sdk, paidHandle, VAULT, 8, signal);
       if (signal.aborted) return;
-      const outcome = claimOutcome({ pendingBefore, paidBefore, paidAfter });
+      let pendingAfter: bigint | undefined;
+      if (pendingBefore > 0n && paidAfter === paidBefore) {
+        const remaining = await readHandle("pendingReferralsOf", receipt.blockNumber);
+        pendingAfter = await decryptWithRetry(sdk, remaining, VAULT, 8, signal);
+        if (signal.aborted) return;
+      }
+      const outcome = claimOutcome({ pendingBefore, pendingAfter, paidBefore, paidAfter });
       setStep({ phase: "result", message: claimMessage(outcome, format), paid: outcome.kind === "paid" });
     } catch (error) {
       if (signal.aborted) return;
       setStep({
         phase: "error",
-        message: `The claim is onchain, but its result could not be decrypted yet. ${describeError(error, "")}`,
+        message: `The claim was mined, but its result could not be verified. Reveal your paid total and pending referrals to check the result. ${describeError(error, "Check your connection to BSC testnet.")}`,
       });
     }
   }

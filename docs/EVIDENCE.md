@@ -147,3 +147,32 @@ node app/test/wallet-isolation.mjs
 ```
 
 All 73 app tests, lint, TypeScript and the production build passed (19 generated pages). Storage tests spy on the SDK's IndexedDB adapter. This run did not sign a transaction or test a live wallet switch against the BSC testnet relayer.
+
+## Claim results, 30 December 2026
+
+[Q1 to Q5](../test/CommissionVault.outcomes.ts) use the local FHEVM mock and the app's actual claim formatter. Before the fix, Q4 displayed a one-unit transfer as `0.00`, and Q5 reported a short budget after a zero-rate claim reduced pending referrals from one to zero. The initial run passed three checks and failed two. The final run passed all five, including the same-epoch top-up, exact deadline seconds and separate verifier access checks.
+
+The production and default Hardhat profiles each passed 34 tests (26 mock vault cases and eight script cases). Vitest passed 78 tests. [Chrome claim checks](../app/test/claim-outcomes.mjs) passed 25/25 twice with identical output. The 42 wallet isolation checks passed unchanged. The browser uses actual components, React SDK hooks and simulated SDK services, wallets and RPC. Local Redis tested batch recovery with five and 1,000 rows. The build generated 19 pages.
+
+Run from the repository root with both locked packages and the [browser tools](submission/VERIFIER.md) installed.
+
+```sh
+npm test
+npm test -- nodejs --build-profile production test/CommissionVault.outcomes.ts
+npm --prefix app test
+node app/test/claim-outcomes.mjs
+node app/test/wallet-isolation.mjs
+```
+
+### Read-only BSC claim check
+
+The [receipt check](../app/test/claim-receipt.mjs) verifies chain 97, the vault, block, sender and event for the documented [campaign 4 claim](https://testnet.bscscan.com/tx/0x0ba4c155cfcc960968fd681187a586205806f51a2f9e84d4954aaa95b8e68a51). It compares two public handles against the Claim Inspector snapshot. Use the public vault configuration in `app/.env.local`. No wallet is required.
+
+```sh
+node --env-file=app/.env.local app/test/claim-receipt.mjs --recent
+node --env-file=app/.env.local app/test/claim-receipt.mjs
+```
+
+- The explicit `--recent` run matched `paidTo` and `pendingReferralsOf` at block 151457527. Another claim or batch may supersede these handles.
+- The default run requires historical state at receipt block 148971961. Both the SDK and viem testnet endpoints returned `missing trie node` on the historical read. The test exits with an error. A recent match cannot establish the state at the old block.
+- The UI reads the end of the receipt block. Other transactions in that block may affect the result. The app reports unavailable state without retrying the transaction. No new transaction was signed. Live decryption, wallet switching with the hosted relayer and a hosted Upstash run remain unverified for this revision.
