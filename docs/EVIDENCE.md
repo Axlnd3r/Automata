@@ -126,3 +126,24 @@ An independent run restricted to the six receipts for campaign 4 matched 60 oper
 The updated [verifier tests](submission/VERIFIER.md) passed with 66 Vitest cases, TypeScript, lint and a production build with 19 generated pages. The signed handler test used five registrations, local RPC responses and in-memory storage. Redis 7.0.15 accepted a single reservation during competing sends and returned identical confirmations after an interrupted write for both 5 and 1,000 rows. Chrome recovered the third simulated epoch after remounting without an extra wallet transaction.
 
 The read-only receipt check on the [original campaign 4 batch](https://testnet.bscscan.com/tx/0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3) matched the reconstructed calldata digest `0x36b21b265ad61c9a39ddec0f742856073b973049b59df6f4f324b486857291c2` and rejected epoch 2. No new BSC transaction was signed. A combined run with hosted Upstash and a live wallet remains unverified.
+
+## Wallet isolation, 30 December 2026
+
+The same [Chrome regression test](../app/test/wallet-isolation.mjs) ran against the app sources from `9f1f68e` and the updated sources. It uses the real promoter and public views, the Zama React SDK 3.9.2 hooks, TanStack Query and React Activity. The wallet, SDK services, contract reads, transaction submission, receipts and activity log are simulated. Page network requests are blocked.
+
+| Check                        | Before              | After               |
+| ---------------------------- | ------------------- | ------------------- |
+| Chrome assertions            | 6 passed, 36 failed | 42 passed, 0 failed |
+| Storage and retry unit tests | 2 passed, 5 failed  | 7 passed, 0 failed  |
+
+Before the fix, a second eligible wallet could see the first wallet's simulated 6.00 cUSDCMock payout. A late permit could also advance a claim to the wallet write. The updated test checks account round trips, disconnects, chain and connector changes, navigation, campaign and handle changes, ACL target edits and late completions. It holds the first Reveal open while a second click for the same handle must finish independently.
+
+Run from the repository root with Chrome and the [isolated browser tools](submission/VERIFIER.md) installed.
+
+```sh
+npm --prefix app ci
+npm --prefix app test
+node app/test/wallet-isolation.mjs
+```
+
+All 73 app tests, lint, TypeScript and the production build passed (19 generated pages). Storage tests spy on the SDK's IndexedDB adapter. This run did not sign a transaction or test a live wallet switch against the BSC testnet relayer.

@@ -103,7 +103,7 @@ export function PromoterCampaign() {
       {id === undefined ? (
         <p className="text-sm text-danger">Campaign IDs are positive whole numbers.</p>
       ) : (
-        <RequireWallet>{(account) => <Campaign id={id} account={account} />}</RequireWallet>
+        <RequireWallet>{(account) => <Campaign key={id} id={id} account={account} />}</RequireWallet>
       )}
     </main>
   );

@@ -1,5 +1,5 @@
 import { createConfig as createZamaConfig } from "@zama-fhe/react-sdk/wagmi";
-import { indexedDBStorage } from "@zama-fhe/sdk";
+import { indexedDBStorage, type GenericStorage } from "@zama-fhe/sdk";
 import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
 import { web } from "@zama-fhe/sdk/web";
 import { defineChain } from "viem";
@@ -23,11 +23,24 @@ export const wagmiConfig = createConfig({
   ssr: true,
 });
 
+// SDK 3.9.2 uses the same store for transport keys and decrypted values. Even a late
+// relayer response must be unable to persist plaintext after a wallet switch.
+const credentialStorage: GenericStorage = {
+  async get<T>(key: string) {
+    if (key.startsWith("zama:decrypt:") && key !== "zama:decrypt:keys") return null;
+    return indexedDBStorage.get<T>(key);
+  },
+  async set<T>(key: string, value: T) {
+    if (!key.startsWith("zama:decrypt:")) await indexedDBStorage.set(key, value);
+  },
+  delete: (key) => indexedDBStorage.delete(key),
+};
+
 export const zamaConfig = createZamaConfig({
   wagmiConfig,
   chains: [{ ...fheBscTestnet, network: rpcUrl }],
   relayers: { [chain.id]: web() },
-  storage: indexedDBStorage,
+  storage: credentialStorage,
   permitStorage: indexedDBStorage,
   // Short-lived permits (days). The SDK also wipes permits and keys when the account changes.
   permitTTL: 1,

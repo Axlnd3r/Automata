@@ -4,10 +4,11 @@ import { useGrantPermit, useHasPermit, useZamaSDK } from "@zama-fhe/react-sdk";
 import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
 import { useState } from "react";
 import { getAddress, isAddress, parseAbi, type Address, type Hex } from "viem";
-import { useConnection, usePublicClient } from "wagmi";
+import { usePublicClient } from "wagmi";
 import { SUPPORTED_CHAIN_ID, TOKEN, VAULT } from "@/lib/contracts";
 import { decryptWithRetry } from "@/lib/decrypt";
 import { describeError } from "@/lib/errors";
+import { usePrivateView } from "@/lib/usePrivateView";
 
 // IACL in @fhevm/solidity/lib/Impl.sol. The ACL address comes from the SDK preset, never hardcoded.
 const aclAbi = parseAbi(["function isAllowed(bytes32 handle, address account) view returns (bool)"]);
@@ -26,63 +27,20 @@ type Result =
 
 /** Lets anyone ask the Zama ACL who may decrypt a value, and try to decrypt it with their own wallet. */
 export function AccessCheck({ values }: { values: CheckableValue[] }) {
-  const publicClient = usePublicClient();
-  const sdk = useZamaSDK();
-  const { address: account, chainId } = useConnection();
-  const permit = useHasPermit({ contractAddresses: [VAULT, TOKEN] }, { enabled: !!account });
-  const grant = useGrantPermit();
   const [index, setIndex] = useState(0);
   const [who, setWho] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<Result>();
-  const value = values[index];
+  const selected = values[index] ? index : 0;
+  const value = values[selected];
+  const { key, account, begin } = usePrivateView(selected, value?.label, value?.handle, who);
 
-  async function checkAcl() {
-    const target = who.trim();
-    if (!publicClient || !value) return;
-    if (!isAddress(target)) {
-      setResult({ kind: "error", message: "Enter a valid address to check." });
-      return;
-    }
-    setBusy(true);
-    try {
-      const address = getAddress(target);
-      const allowed = await publicClient.readContract({
-        address: fheBscTestnet.aclContractAddress,
-        abi: aclAbi,
-        functionName: "isAllowed",
-        args: [value.handle, address],
-      });
-      setResult({ kind: "acl", allowed, address });
-    } catch (error) {
-      setResult({ kind: "error", message: describeError(error, "The ACL contract could not be read.") });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function tryDecrypt() {
-    if (!value) return;
-    setBusy(true);
-    try {
-      if (permit.data !== true) await grant.mutateAsync([VAULT, TOKEN]);
-      const clear = await decryptWithRetry(sdk, value.handle, VAULT, 1);
-      setResult({ kind: "decrypted", text: value.format(clear) });
-    } catch (error) {
-      setResult({ kind: "refused", message: describeError(error, "The decryption was refused.") });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (values.length === 0) return <p className="text-sm text-muted">No encrypted values to check yet.</p>;
+  if (!value) return <p className="text-sm text-muted">No encrypted values to check yet.</p>;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="text-sm">
           <span className="label">Encrypted value</span>
-          <select className="input" value={index} onChange={(e) => setIndex(Number(e.target.value))}>
+          <select className="input" value={selected} onChange={(e) => setIndex(Number(e.target.value))}>
             {values.map((v, i) => (
               <option key={v.handle + v.label} value={i}>
                 {v.label}
@@ -95,6 +53,74 @@ export function AccessCheck({ values }: { values: CheckableValue[] }) {
           <input className="input font-mono" placeholder="0x…" value={who} onChange={(e) => setWho(e.target.value)} />
         </label>
       </div>
+      <CheckActions key={key} value={value} account={account} who={who} setWho={setWho} begin={begin} />
+    </div>
+  );
+}
+
+interface CheckActionsProps {
+  value: CheckableValue;
+  account: Address | undefined;
+  who: string;
+  setWho: (address: string) => void;
+  begin: () => AbortSignal;
+}
+
+function CheckActions({ value, account, who, setWho, begin }: CheckActionsProps) {
+  const publicClient = usePublicClient({ chainId: SUPPORTED_CHAIN_ID });
+  const sdk = useZamaSDK();
+  const permit = useHasPermit({ contractAddresses: [VAULT, TOKEN] }, { enabled: !!account });
+  const grant = useGrantPermit();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<Result>();
+
+  async function checkAcl() {
+    const target = who.trim();
+    if (!publicClient) return;
+    if (!isAddress(target)) {
+      setResult({ kind: "error", message: "Enter a valid address to check." });
+      return;
+    }
+    const signal = begin();
+    setResult(undefined);
+    setBusy(true);
+    try {
+      const address = getAddress(target);
+      const allowed = await publicClient.readContract({
+        address: fheBscTestnet.aclContractAddress,
+        abi: aclAbi,
+        functionName: "isAllowed",
+        args: [value.handle, address],
+      });
+      if (!signal.aborted) setResult({ kind: "acl", allowed, address });
+    } catch (error) {
+      if (signal.aborted) return;
+      setResult({ kind: "error", message: describeError(error, "The ACL contract could not be read.") });
+    } finally {
+      if (!signal.aborted) setBusy(false);
+    }
+  }
+
+  async function tryDecrypt() {
+    if (!account) return;
+    const signal = begin();
+    setResult(undefined);
+    setBusy(true);
+    try {
+      if (permit.data !== true) await grant.mutateAsync([VAULT, TOKEN]);
+      const clear = await decryptWithRetry(sdk, value.handle, VAULT, 1, signal);
+      if (signal.aborted) return;
+      setResult({ kind: "decrypted", text: value.format(clear) });
+    } catch (error) {
+      if (signal.aborted) return;
+      setResult({ kind: "refused", message: describeError(error, "The decryption was refused.") });
+    } finally {
+      if (!signal.aborted) setBusy(false);
+    }
+  }
+
+  return (
+    <>
       <div className="flex flex-wrap gap-2">
         {account && (
           <button type="button" className="btn" onClick={() => setWho(account)}>
@@ -104,7 +130,7 @@ export function AccessCheck({ values }: { values: CheckableValue[] }) {
         <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void checkAcl()}>
           Ask the ACL contract
         </button>
-        {account && chainId === SUPPORTED_CHAIN_ID && (
+        {account && (
           <button type="button" className="btn" disabled={busy} onClick={() => void tryDecrypt()}>
             Try to decrypt it with my wallet
           </button>
@@ -132,6 +158,6 @@ export function AccessCheck({ values }: { values: CheckableValue[] }) {
           {result.message}
         </p>
       )}
-    </div>
+    </>
   );
 }

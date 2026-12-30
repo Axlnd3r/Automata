@@ -9,11 +9,13 @@ import { claimMessage, claimOutcome } from "@/lib/claim";
 import { commissionVaultAbi, SUPPORTED_CHAIN_ID, TOKEN, VAULT } from "@/lib/contracts";
 import { decryptWithRetry } from "@/lib/decrypt";
 import { describeError } from "@/lib/errors";
+import { usePrivateView } from "@/lib/usePrivateView";
 import { useTxAction } from "@/lib/useTxAction";
 
 type Step =
   | { phase: "idle" }
   | { phase: "preparing" }
+  | { phase: "submitting" }
   | { phase: "decrypting" }
   | { phase: "result"; message: string; paid: boolean }
   | { phase: "error"; message: string };
@@ -25,7 +27,14 @@ interface ClaimPanelProps {
   format: (amount: bigint) => string;
 }
 
-export function ClaimPanel({ id, account, closed, format }: ClaimPanelProps) {
+export function ClaimPanel(props: ClaimPanelProps) {
+  const { key, account, begin } = usePrivateView(props.id.toString(), props.closed);
+  if (account !== props.account) return null;
+  if (props.closed) return <p className="text-sm text-muted">The claim window has closed.</p>;
+  return <ClaimAction key={key} {...props} begin={begin} />;
+}
+
+function ClaimAction({ id, account, format, begin }: ClaimPanelProps & { begin: () => AbortSignal }) {
   const sdk = useZamaSDK();
   const publicClient = usePublicClient();
   const permit = useHasPermit({ contractAddresses: [VAULT, TOKEN] });
@@ -36,56 +45,76 @@ export function ClaimPanel({ id, account, closed, format }: ClaimPanelProps) {
 
   async function claim() {
     if (!publicClient) return;
+    const signal = begin();
     const readPaid = () =>
-      publicClient.readContract({ address: VAULT, abi: commissionVaultAbi, functionName: "paidTo", args: [id, account] });
+      publicClient.readContract({
+        address: VAULT,
+        abi: commissionVaultAbi,
+        functionName: "paidTo",
+        args: [id, account],
+      });
 
     setStep({ phase: "preparing" });
     let pendingBefore: bigint;
     let paidBefore: bigint;
     try {
       if (permit.data !== true) await grant.mutateAsync([VAULT, TOKEN]);
-      const pendingHandle = await publicClient.readContract({
-        address: VAULT,
-        abi: commissionVaultAbi,
-        functionName: "pendingReferralsOf",
-        args: [id, account],
-      });
+      signal.throwIfAborted();
+      const [pendingHandle, paidHandle] = await Promise.all([
+        publicClient.readContract({
+          address: VAULT,
+          abi: commissionVaultAbi,
+          functionName: "pendingReferralsOf",
+          args: [id, account],
+        }),
+        readPaid(),
+      ]);
       [pendingBefore, paidBefore] = await Promise.all([
-        decryptWithRetry(sdk, pendingHandle, VAULT, 3),
-        decryptWithRetry(sdk, await readPaid(), VAULT, 3),
+        decryptWithRetry(sdk, pendingHandle, VAULT, 3, signal),
+        decryptWithRetry(sdk, paidHandle, VAULT, 3, signal),
       ]);
     } catch (error) {
+      if (signal.aborted) return;
       setStep({ phase: "error", message: describeError(error, "Could not read your values before claiming.") });
       return;
     }
 
-    setStep({ phase: "idle" });
-    const receipt = await action.run((steps) => {
-      steps.awaitingSignature();
-      return writeContract({
-        address: VAULT,
-        abi: commissionVaultAbi,
-        functionName: "claim",
-        args: [id],
-        chainId: SUPPORTED_CHAIN_ID,
-      });
-    }, { log: { kind: "claim", campaignId: id } });
-    if (!receipt) return;
+    if (signal.aborted) return;
+    setStep({ phase: "submitting" });
+    const receipt = await action.run(
+      (steps) => {
+        steps.awaitingSignature();
+        return writeContract({
+          account,
+          address: VAULT,
+          abi: commissionVaultAbi,
+          functionName: "claim",
+          args: [id],
+          chainId: SUPPORTED_CHAIN_ID,
+        });
+      },
+      { log: { kind: "claim", campaignId: id } },
+    );
+    if (signal.aborted) return;
+    if (!receipt) {
+      setStep({ phase: "idle" });
+      return;
+    }
 
     setStep({ phase: "decrypting" });
     try {
-      const paidAfter = await decryptWithRetry(sdk, await readPaid(), VAULT);
+      const paidAfter = await decryptWithRetry(sdk, await readPaid(), VAULT, 8, signal);
+      if (signal.aborted) return;
       const outcome = claimOutcome({ pendingBefore, paidBefore, paidAfter });
       setStep({ phase: "result", message: claimMessage(outcome, format), paid: outcome.kind === "paid" });
     } catch (error) {
+      if (signal.aborted) return;
       setStep({
         phase: "error",
         message: `The claim is onchain, but its result could not be decrypted yet. ${describeError(error, "")}`,
       });
     }
   }
-
-  if (closed) return <p className="text-sm text-muted">The claim window has closed.</p>;
 
   return (
     <section className="card flex flex-col gap-2">
@@ -98,7 +127,9 @@ export function ClaimPanel({ id, account, closed, format }: ClaimPanelProps) {
         <button
           type="button"
           className="btn btn-primary"
-          disabled={action.busy || step.phase === "preparing" || step.phase === "decrypting"}
+          disabled={
+            action.busy || step.phase === "preparing" || step.phase === "submitting" || step.phase === "decrypting"
+          }
           onClick={() => void claim()}
         >
           Claim

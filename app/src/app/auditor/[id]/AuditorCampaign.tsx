@@ -54,7 +54,7 @@ export function AuditorCampaign() {
       {id === undefined ? (
         <p className="text-sm text-danger">Campaign IDs are positive whole numbers.</p>
       ) : (
-        <RequireWallet>{(account) => <Audit id={id} account={account} />}</RequireWallet>
+        <RequireWallet>{(account) => <Audit key={id} id={id} account={account} />}</RequireWallet>
       )}
     </main>
   );

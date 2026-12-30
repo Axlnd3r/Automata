@@ -12,7 +12,9 @@ Automata encrypts amounts. It does not hide who transacts with whom.
 | Campaign budget, total funded, total paid | `euint64` in CommissionVault    | Organizer, auditor (aggregate or full scope) |
 | cUSDCMock balances                        | `euint64` in the token contract | The balance owner                            |
 
-Decryption goes through Zama's key management network. A user decrypts only values the contract has granted to them, after signing a permit. The app scopes permits to the vault and the token, keeps them valid for one day, and clears decrypted values when the wallet account or network changes.
+Decryption goes through Zama's key management network. A user decrypts only values the contract has granted to them, after signing a permit. The app scopes permits to the vault and the token and keeps them valid for one day. Changing the account, wallet connector, network or campaign, disconnecting, or leaving a cached route clears revealed values and claim results from the view. Selecting a different field or receiving a replacement handle resets that field. Returning requires a fresh click.
+
+Each Reveal uses a separate in-memory query cache. The app clears it when the view closes. It filters writes to the Zama SDK 3.9.2 decrypt cache in IndexedDB while retaining the SDK's credential storage. Older cached amounts are ignored. This does not guarantee erasure of previously stored browser data or JavaScript memory. Changing wallets stops pending claim preparation. A wallet prompt already opened or a transaction already sent can still complete.
 
 The public view in the app lets anyone pick an encrypted value and an address and ask the Zama ACL contract whether that address may decrypt it. With a wallet connected, they can also try to decrypt it and see the network refuse.
 

@@ -98,7 +98,7 @@ function Campaign({ id }: { id: bigint }) {
           Pick a value and an address. The Zama ACL contract on BSC testnet answers whether that address may decrypt
           it. Rates are shared only with the organizer, that promoter and a full-scope auditor.
         </p>
-        <AccessCheck values={checkable} />
+        <AccessCheck key={id} values={checkable} />
       </section>
 
       <section className="card">

@@ -2,12 +2,13 @@
 
 import { useDecryptValues, useGrantPermit, useHasPermit } from "@zama-fhe/react-sdk";
 import type { ClearValue } from "@zama-fhe/sdk";
-import { useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useLayoutEffect, useState } from "react";
 import type { Address, Hex } from "viem";
-import { useConnection } from "wagmi";
 import { TOKEN, VAULT } from "@/lib/contracts";
 import { describeError } from "@/lib/errors";
 import { isZeroHandle, shortHex } from "@/lib/format";
+import { usePrivateView } from "@/lib/usePrivateView";
 
 // One permit covers every value the app shows, so revealing a second value needs no new signature.
 const PERMIT_CONTRACTS: Address[] = [VAULT, TOKEN];
@@ -30,50 +31,43 @@ function toBigInt(value: ClearValue): bigint | undefined {
   return undefined;
 }
 
-export function EncryptedValue({ label, handle, contractAddress = VAULT, format }: EncryptedValueProps) {
-  const { address, chainId } = useConnection();
-  const permit = useHasPermit({ contractAddresses: PERMIT_CONTRACTS }, { enabled: !!address });
+export function EncryptedValue(props: EncryptedValueProps) {
+  const { key, account } = usePrivateView(props.label, props.contractAddress ?? VAULT, props.handle);
+  return <RevealRow key={key} {...props} connected={!!account} />;
+}
+
+function RevealRow({
+  label,
+  handle,
+  contractAddress = VAULT,
+  format,
+  connected,
+}: EncryptedValueProps & { connected: boolean }) {
+  const permit = useHasPermit({ contractAddresses: PERMIT_CONTRACTS }, { enabled: connected });
   const grant = useGrantPermit();
+  // The SDK hashes by signer and handle. A new click must never join a previous in-flight query.
+  const [client, setClient] = useState<QueryClient>();
+  useLayoutEffect(() => () => client?.clear(), [client]);
 
-  // A reveal belongs to one account, chain and handle; any change hides the value again.
-  const viewKey = `${address}:${chainId}:${handle}`;
-  const [revealedFor, setRevealedFor] = useState<string | null>(null);
-  const revealed = revealedFor === viewKey;
-  const canDecrypt = revealed && permit.data === true && !!handle;
-
-  const decrypt = useDecryptValues(canDecrypt ? [{ encryptedValue: handle, contractAddress }] : [], {
-    enabled: canDecrypt,
-    retry: DECRYPT_RETRIES,
-    retryDelay,
-  });
-
-  async function reveal() {
-    if (permit.data !== true) await grant.mutateAsync(PERMIT_CONTRACTS);
-    setRevealedFor(viewKey);
+  function reveal() {
+    const open = () => setClient(new QueryClient());
+    if (permit.data === true) open();
+    else grant.mutate(PERMIT_CONTRACTS, { onSuccess: open });
   }
-
-  const clear = canDecrypt && decrypt.data ? toBigInt(decrypt.data[handle]) : undefined;
 
   let body: React.ReactNode;
   if (handle === undefined) {
     body = <span className="text-muted">Loading…</span>;
   } else if (isZeroHandle(handle)) {
     body = <span className="text-muted">No value yet</span>;
-  } else if (clear !== undefined) {
-    body = <span className="font-medium tabular-nums">{format(clear)}</span>;
   } else if (grant.isPending) {
     body = <span className="text-muted">Waiting for signature…</span>;
-  } else if (canDecrypt && decrypt.isError) {
+  } else if (connected && client && permit.data === true) {
     body = (
-      <span className="text-danger" role="alert">
-        {describeError(decrypt.error, "Decryption failed.")}{" "}
-        <button type="button" className="link" onClick={() => void decrypt.refetch()}>
-          Retry
-        </button>
-      </span>
+      <QueryClientProvider client={client}>
+        <DecryptedAmount handle={handle} contractAddress={contractAddress} format={format} />
+      </QueryClientProvider>
     );
-  } else if (canDecrypt) {
-    body = <span className="text-muted">Waiting for decryption…</span>;
   } else {
     body = (
       <span className="flex items-center gap-2">
@@ -82,9 +76,9 @@ export function EncryptedValue({ label, handle, contractAddress = VAULT, format 
         <button
           type="button"
           className="btn btn-sm"
-          disabled={!address}
-          title={address ? undefined : "Connect a wallet to reveal"}
-          onClick={() => void reveal()}
+          disabled={!connected}
+          title={connected ? undefined : "Connect a wallet on BSC testnet to reveal"}
+          onClick={reveal}
         >
           Reveal
         </button>
@@ -108,6 +102,36 @@ export function EncryptedValue({ label, handle, contractAddress = VAULT, format 
       )}
     </div>
   );
+}
+
+function DecryptedAmount({
+  handle,
+  contractAddress,
+  format,
+}: {
+  handle: Hex;
+  contractAddress: Address;
+  format: (value: bigint) => string;
+}) {
+  const decrypt = useDecryptValues([{ encryptedValue: handle, contractAddress }], {
+    enabled: true,
+    gcTime: 0,
+    retry: DECRYPT_RETRIES,
+    retryDelay,
+  });
+  const clear = decrypt.data && toBigInt(decrypt.data[handle]);
+  if (clear !== undefined) return <span className="font-medium tabular-nums">{format(clear)}</span>;
+  if (decrypt.isError) {
+    return (
+      <span className="text-danger" role="alert">
+        {describeError(decrypt.error, "Decryption failed.")}{" "}
+        <button type="button" className="link" onClick={() => void decrypt.refetch()}>
+          Retry
+        </button>
+      </span>
+    );
+  }
+  return <span className="text-muted">Waiting for decryption…</span>;
 }
 
 function LockIcon() {
