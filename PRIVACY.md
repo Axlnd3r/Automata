@@ -40,7 +40,7 @@ The off-chain mock registrations (display name, referring promoter, time, status
 ## Trust assumptions
 
 - **Zama protocol.** Coprocessors compute correctly, and the key management network decrypts only for allowed addresses.
-- **Verifier.** The verifier reports referral counts honestly. In this version the organizer is the verifier by default, counts per promoter per epoch are capped at 500, every batch is logged, and the same registration cannot be counted in two batches. Signed attestations from a ticketing platform are on the roadmap (PRD F15).
+- **Verifier.** The verifier reports referral counts honestly. The organizer is the default verifier. Each count is capped at 500. The app reserves up to 1,000 verified registrations for one epoch and checks the mined calldata before finalizing them. A direct contract call can bypass the app. The vault cannot check registration IDs or their relationship to the encrypted vector.
 - **Organizer.** The organizer can decrypt every value in their own campaign by design. The contract has no owner, no pause, no upgrade path and no admin route to funds. Unspent budget returns to the organizer only after the claim deadline.
 - **Access is permanent.** FHEVM access grants cannot be revoked. A replaced auditor keeps access to values shared before the change.
-- **App server.** The Next.js server never holds a private key and never encrypts or decrypts. It stores mock registrations and the public transaction log, and checks each logged transaction against its onchain receipt.
+- **App server.** The server holds mock registrations, public activity, a pending selection of IDs with its epoch and call digests, and completed receipt references. The browser can retain the public transaction hash for recovery. No private key or decrypted vault data is sent to Redis. A lost Redis database can invalidate the app's deduplication history.

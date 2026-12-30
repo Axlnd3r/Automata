@@ -3,6 +3,7 @@ import {
   createPublicClient,
   getAddress,
   http,
+  keccak256,
   parseEventLogs,
   TransactionReceiptNotFoundError,
   type Address,
@@ -26,18 +27,19 @@ export interface OnchainCampaign {
   verifier: Address;
   referralDeadline: bigint;
   claimDeadline: bigint;
+  lastEpoch: bigint;
 }
 
 /** The campaign's public fields, or null when the vault reverts with UnknownCampaign. */
 export async function readCampaign(id: bigint): Promise<OnchainCampaign | null> {
   try {
-    const [organizer, verifier, , , , referralDeadline, claimDeadline] = await client.readContract({
+    const [organizer, verifier, , , , referralDeadline, claimDeadline, lastEpoch] = await client.readContract({
       address: VAULT,
       abi: commissionVaultAbi,
       functionName: "campaign",
       args: [id],
     });
-    return { organizer, verifier, referralDeadline, claimDeadline };
+    return { organizer, verifier, referralDeadline, claimDeadline, lastEpoch };
   } catch (error) {
     if (isRevert(error, "UnknownCampaign")) return null;
     throw error;
@@ -114,10 +116,18 @@ export async function checkActivityTx(
 }
 
 /** Checks that `hash` recorded `epoch` for this campaign (BLUEPRINT 8.2). */
-export async function checkBatchTx(campaignId: bigint, epoch: number, hash: Hex): Promise<void> {
+export async function checkBatchTx(campaignId: bigint, epoch: number, hash: Hex, verifier: Address): Promise<Hex> {
   const receipt = await successfulReceipt(hash);
+  if (!receipt.to || getAddress(receipt.to) !== VAULT || getAddress(receipt.from) !== verifier) {
+    throw new HttpError("Use the batch transaction sent by this verifier to the vault.", 400);
+  }
   const recorded = vaultEvents(receipt.logs).some(
     (e) => e.eventName === "BatchRecorded" && e.args.id === campaignId && e.args.epoch === BigInt(epoch),
   );
   if (!recorded) throw new HttpError(`That transaction did not record epoch ${epoch} for campaign ${campaignId}.`, 400);
+  const tx = await client.getTransaction({ hash });
+  if (tx.hash !== receipt.transactionHash || tx.blockHash !== receipt.blockHash) {
+    throw new HttpError("The transaction and receipt disagree. Wait for confirmation and retry.", 409);
+  }
+  return keccak256(tx.input);
 }

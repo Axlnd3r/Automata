@@ -120,3 +120,9 @@ All nine receipts succeeded. The four campaigns and deployment now have **33 uni
 The experimental [Claim Inspector](../reference/claim-audit/README.md) read the 33 public receipts above. The replay at [block 151441347](https://testnet.bscscan.com/block/151441347) covered the 18 vault-related receipts for campaigns 1, 3 and 4. It checked 162 executor operations against the rule sequence and matched 27 final state handles. The three individual claims contained 18, 18 and 17 executor operations. Campaign 2 had no claim.
 
 An independent run restricted to the six receipts for campaign 4 matched 60 operations and 12 handles at block 151441341. Replacing the budget debit operand with the requested transfer handle in a local copy caused rejection for each campaign. No transaction was sent. These checks establish consistency of the public operation links under the documented trust assumptions. They do not establish a positive transfer, the underlying amounts, or the accuracy of the off-chain registrations.
+
+## Verifier recovery, 30 December 2026
+
+The updated [verifier tests](submission/VERIFIER.md) passed with 66 Vitest cases, TypeScript, lint and a production build with 19 generated pages. The signed handler test used five registrations, local RPC responses and in-memory storage. Redis 7.0.15 accepted a single reservation during competing sends and returned identical confirmations after an interrupted write for both 5 and 1,000 rows. Chrome recovered the third simulated epoch after remounting without an extra wallet transaction.
+
+The read-only receipt check on the [original campaign 4 batch](https://testnet.bscscan.com/tx/0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3) matched the reconstructed calldata digest `0x36b21b265ad61c9a39ddec0f742856073b973049b59df6f4f324b486857291c2` and rejected epoch 2. No new BSC transaction was signed. A combined run with hosted Upstash and a live wallet remains unverified.

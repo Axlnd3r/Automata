@@ -1,8 +1,15 @@
-import { verifyMessage, type Address } from "viem";
+import { MAX_BATCH_IDS } from "./aggregate";
+import { verifyMessage, type Address, type Hex } from "viem";
 import { parseCampaignId } from "./format";
 import { HttpError } from "./http";
 import { consumeNonce, type KeyValueStore } from "./registrations";
-import { AUTH_HEADERS, parseVerifierAuth, verifierMessage, type VerifierAction, type VerifierAuth } from "./verifierAuth";
+import {
+  AUTH_HEADERS,
+  parseVerifierAuth,
+  verifierMessage,
+  type VerifierAction,
+  type VerifierAuth,
+} from "./verifierAuth";
 
 // Server-only. A verifier request carries an address, a one-time nonce and a signature over
 // `verifierMessage`. The address must match `campaign(id).verifier` onchain (BLUEPRINT 8.2).
@@ -15,11 +22,20 @@ export function requireCampaignId(value: unknown): bigint {
 
 /** Registration IDs from a request body: 1 to 1000 strings. */
 export function requireIds(value: unknown): string[] {
-  if (!Array.isArray(value) || value.length === 0 || value.length > 1000) {
-    throw new HttpError("ids must be a list of 1 to 1000 registration IDs.", 400);
+  if (
+    !Array.isArray(value) ||
+    value.length === 0 ||
+    value.length > MAX_BATCH_IDS ||
+    new Set(value).size !== value.length
+  ) {
+    throw new HttpError("Select 1 to 1000 distinct registration IDs.", 400);
   }
-  if (!value.every((id): id is string => typeof id === "string" && id.length <= 64)) {
-    throw new HttpError("Every registration ID must be a string.", 400);
+  if (
+    !value.every(
+      (id): id is string => typeof id === "string" && id.length > 0 && id.length <= 64 && !id.startsWith("@"),
+    )
+  ) {
+    throw new HttpError("Each registration needs a valid ID. Reload registrations.", 400);
   }
   return value;
 }
@@ -38,13 +54,14 @@ export async function authorizeVerifier(
   action: VerifierAction,
   auth: VerifierAuth | undefined,
   readVerifier: (id: bigint) => Promise<Address | undefined>,
+  digest?: Hex,
 ): Promise<Address> {
   if (!auth) throw new HttpError("Sign the verifier message first: the request has no valid signature.", 401);
   let valid = false;
   try {
     valid = await verifyMessage({
       address: auth.address,
-      message: verifierMessage(campaignId, action, auth.nonce),
+      message: verifierMessage(campaignId, action, auth.nonce, digest),
       signature: auth.signature,
     });
   } catch {

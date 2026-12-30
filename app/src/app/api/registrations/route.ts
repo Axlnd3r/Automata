@@ -1,7 +1,7 @@
 import { getAddress, isAddress } from "viem";
 import { chainTime, isPromoter, readCampaign } from "@/lib/chain";
 import { clientIp, handle, HttpError, readJsonBody } from "@/lib/http";
-import { allowRequest, cleanDisplayName, createRegistration, getStore, listRegistrations } from "@/lib/registrations";
+import { allowRequest, cleanDisplayName, createRegistration, getStore, registrationSheet } from "@/lib/registrations";
 import { authFromHeaders, authorizeVerifier, requireCampaignId } from "@/lib/verifierAccess";
 
 /**
@@ -44,6 +44,6 @@ export function GET(request: Request) {
     await authorizeVerifier(store, campaignId, "list", authFromHeaders(request), async (id) => {
       return (await readCampaign(id))?.verifier;
     });
-    return Response.json({ registrations: await listRegistrations(store, campaignId) });
+    return Response.json(await registrationSheet(store, campaignId), { headers: { "Cache-Control": "no-store" } });
   });
 }

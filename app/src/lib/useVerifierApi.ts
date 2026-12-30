@@ -3,8 +3,10 @@
 import type { Address, Hex } from "viem";
 import { useSignMessage } from "wagmi";
 import { getJson, postJson } from "./api";
+import { SUPPORTED_CHAIN_ID, VAULT } from "./contracts";
+import type { RegistrationSheet, Reservation } from "./batchStore";
 import type { Registration } from "./registrations";
-import { AUTH_HEADERS, verifierMessage, type VerifierAction } from "./verifierAuth";
+import { AUTH_HEADERS, mutationDigest, verifierMessage, type VerifierAction } from "./verifierAuth";
 
 type RegistrationsResponse = { registrations: Registration[] };
 
@@ -15,22 +17,29 @@ type RegistrationsResponse = { registrations: Registration[] };
 export function useVerifierApi(campaignId: bigint, account: Address) {
   const { mutateAsync: signMessage } = useSignMessage();
 
-  async function authHeaders(action: VerifierAction): Promise<Record<string, string>> {
+  async function authHeaders(action: VerifierAction, digest?: Hex): Promise<Record<string, string>> {
     const { nonce } = await getJson<{ nonce: string }>(`/api/nonce?address=${account}`);
-    const signature = await signMessage({ message: verifierMessage(campaignId, action, nonce) });
+    const signature = await signMessage({ account, message: verifierMessage(campaignId, action, nonce, digest) });
     return { [AUTH_HEADERS.address]: account, [AUTH_HEADERS.nonce]: nonce, [AUTH_HEADERS.signature]: signature };
   }
 
   return {
     list: async () =>
-      (await getJson<RegistrationsResponse>(`/api/registrations?campaignId=${campaignId}`, await authHeaders("list")))
-        .registrations,
+      getJson<RegistrationSheet>(`/api/registrations?campaignId=${campaignId}`, await authHeaders("list")),
+    reserve: async (ids: string[], epoch: number, digest: Hex, previous?: Hex) =>
+      (
+        await postJson<{ reservation: Reservation }>(
+          "/api/registrations/reserve",
+          { campaignId: campaignId.toString(), ids, epoch, digest, previous },
+          await authHeaders("reserve", mutationDigest(VAULT, SUPPORTED_CHAIN_ID, ids, epoch, digest, previous)),
+        )
+      ).reservation,
     verify: async (ids: string[]) =>
       (
         await postJson<RegistrationsResponse>(
           "/api/registrations/verify",
           { campaignId: campaignId.toString(), ids },
-          await authHeaders("verify"),
+          await authHeaders("verify", mutationDigest(VAULT, SUPPORTED_CHAIN_ID, ids)),
         )
       ).registrations,
     markBatched: async (ids: string[], epoch: number, txHash: Hex) =>
@@ -38,7 +47,7 @@ export function useVerifierApi(campaignId: bigint, account: Address) {
         await postJson<RegistrationsResponse>(
           "/api/registrations/batch",
           { campaignId: campaignId.toString(), ids, epoch, txHash },
-          await authHeaders("batch"),
+          await authHeaders("batch", mutationDigest(VAULT, SUPPORTED_CHAIN_ID, ids, epoch, txHash)),
         )
       ).registrations,
   };

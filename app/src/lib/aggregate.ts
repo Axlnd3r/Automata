@@ -1,5 +1,7 @@
 import type { Address } from "viem";
 
+export const MAX_BATCH_IDS = 1000;
+
 export interface VerifiedRegistration {
   id: string;
   promoter: Address;
@@ -11,7 +13,7 @@ export interface BatchPlan {
   counts: number[];
   /** Registrations included in this batch. */
   includedIds: string[];
-  /** Registrations left for a later epoch because a promoter hit the per-epoch cap. */
+  /** Registrations left for a later epoch because of the roster or a batch limit. */
   deferredIds: string[];
 }
 
@@ -29,10 +31,10 @@ export function planBatch(
   const counts = promoters.map(() => 0);
   const includedIds: string[] = [];
   const deferredIds: string[] = [];
-  const oldestFirst = [...verified].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+  const oldestFirst = [...verified].sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const reg of oldestFirst) {
     const i = index.get(reg.promoter.toLowerCase());
-    if (i === undefined || counts[i] >= maxPerPromoter) {
+    if (i === undefined || counts[i] >= maxPerPromoter || includedIds.length >= MAX_BATCH_IDS) {
       deferredIds.push(reg.id);
       continue;
     }

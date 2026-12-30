@@ -12,11 +12,14 @@ import {
   listActivity,
   listRegistrations,
   markBatched,
+  reserveBatch,
   verifyRegistrations,
 } from "./registrations";
 
 const A = "0x00000000000000000000000000000000000000aA" as Address;
 const ID = 1n;
+const TX: Hex = `0x${"11".repeat(32)}`;
+const CALL: Hex = `0x${"22".repeat(32)}`;
 
 async function seed(count: number) {
   const store = memoryStore();
@@ -49,7 +52,8 @@ describe("registration lifecycle", () => {
   it("moves pending to verified to batched with the epoch", async () => {
     const { store, ids } = await seed(2);
     await verifyRegistrations(store, ID, ids);
-    const batched = await markBatched(store, ID, ids, 1);
+    await reserveBatch(store, ID, ids, 1, CALL);
+    const batched = await markBatched(store, ID, ids, 1, TX, CALL);
     expect(batched.map((r) => [r.status, r.epoch])).toEqual([
       ["batched", 1],
       ["batched", 1],
@@ -65,20 +69,22 @@ describe("registration lifecycle", () => {
   it("puts a registration in only one batch", async () => {
     const { store, ids } = await seed(2);
     await verifyRegistrations(store, ID, ids);
-    await markBatched(store, ID, [ids[0]], 1);
-    await expect(markBatched(store, ID, [ids[0]], 2)).rejects.toMatchObject({ status: 409 });
+    await reserveBatch(store, ID, [ids[0]], 1, CALL);
+    await markBatched(store, ID, [ids[0]], 1, TX, CALL);
+    await expect(markBatched(store, ID, [ids[0]], 2, TX, CALL)).rejects.toMatchObject({ status: 409 });
   });
 
   it("rejects recording the same epoch twice", async () => {
     const { store, ids } = await seed(2);
     await verifyRegistrations(store, ID, ids);
-    await markBatched(store, ID, [ids[0]], 1);
-    await expect(markBatched(store, ID, [ids[1]], 1)).rejects.toThrow("Epoch 1 has already been recorded.");
+    await reserveBatch(store, ID, [ids[0]], 1, CALL);
+    await markBatched(store, ID, [ids[0]], 1, TX, CALL);
+    await expect(markBatched(store, ID, [ids[1]], 1, TX, CALL)).rejects.toThrow("Epoch 1 has already been recorded.");
   });
 
   it("rejects batching pending registrations and unknown IDs", async () => {
     const { store, ids } = await seed(1);
-    await expect(markBatched(store, ID, ids, 1)).rejects.toBeInstanceOf(HttpError);
+    await expect(markBatched(store, ID, ids, 1, TX, CALL)).rejects.toBeInstanceOf(HttpError);
     await expect(verifyRegistrations(store, ID, ["missing"])).rejects.toThrow("does not exist");
   });
 

@@ -17,3 +17,33 @@ node app/test/verifier-epoch.mjs
 |         2 |         3 | Epoch 2 recorded.     |
 
 The first assertion failed before the fix. Both passed after the verifier kept the submitted epoch in component state. The [original receipt](https://testnet.bscscan.com/tx/0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3) remains the source for the recorded campaign. The fix was checked offline without replaying a batch.
+
+## Recovering an interrupted batch
+
+Use **Load registrations** after a refresh. A reserved epoch blocks ordinary sends across tabs. The page remembers just the public transaction hash under the chain, vault, account, campaign and epoch in browser storage. If the hash is missing, copy it from the verifier's wallet and select **Retry marking as batched**. This signs an API message and checks the original receipt. It never submits a transaction.
+
+If the wallet rejected the request or the transaction reverted, check its status before using **Retry reserved epoch**. A retry keeps the same epoch and the same ordered IDs. The browser may re-encrypt as the proof or roster changes. The server retains prior call digests in case a previous attempt confirms. Once the chain has recorded that epoch, only receipt recovery remains valid. A rejected or unknown send never automatically expires. Users should reconcile pending transactions before resending to avoid paying for an unnecessary revert.
+
+The server reads the current epoch and deadline before reservation. The verifier signs a message bound to the action, campaign, one-time nonce and a digest of the chain, vault, ordered IDs and relevant request fields. It also signs the wallet transaction separately. The server checks the sender, vault address, transaction and receipt block identity, event campaign and epoch, and the original calldata digest before finalizing. A retry with the same transaction and selection succeeds. Conflicting confirmations fail.
+
+The application trusts the verifier's encrypted counts. Redis enforces the reservation for clients using these routes. The contract cannot see registration IDs. A direct call to the vault, an older client, loss of the entire Redis database or a chain reorganization can require independent reconciliation. Keep the database dedicated to this deployment. Before switching versions, finish or reconcile older in-flight batches using the original records and receipt hashes. The updated API cannot reconstruct a missing pre-upgrade reservation.
+
+### Regression commands
+
+Run from the repository root after installing the locked packages at the root and in `app/`. The Redis check needs local `redis-server` and `redis-cli` on PATH. The browser setup appears above. The last command needs only the public app configuration for the documented BSC deployment.
+
+```sh
+npm --prefix app test
+npm --prefix app run typecheck
+npm --prefix app run lint
+npm --prefix app run build
+node app/test/verifier-api.mjs
+node app/test/verifier-redis.mjs
+node app/test/verifier-epoch.mjs
+node --env-file=app/.env.local app/test/verifier-receipt.mjs
+```
+
+- The API test signs messages using an ephemeral key and executes the actual HTTP handlers with local RPC and storage doubles.
+- The Redis test exercises the same Lua compare-and-set through a dedicated ephemeral Unix socket with five and 1,000 registrations.
+- The browser test interrupts epoch 3 after the mocked receipt, remounts the verifier twice, checks recovery with and without browser storage and verifies that no fourth transaction was requested.
+- The receipt test reads a historical BSC transaction, re-encodes the call and rejects an incorrect epoch. It does not submit a new transaction or retroactively establish which off-chain IDs were included.

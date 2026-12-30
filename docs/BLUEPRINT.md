@@ -355,6 +355,8 @@ Pesan hasil klaim dibandingkan dari `paidTo` sebelum dan sesudah:
 
 ### 8.1 Redis
 
+Sejak D-029, satu hash `reg:{campaignId}` juga menyimpan metadata khusus server. Field `@active` berisi reservasi urutan ID, epoch dan daftar digest calldata yang ditandatangani verifier. Nilai kosong berarti reservasi selesai. Field `@epoch:<n>` menyimpan hash transaksi, digest calldata dan digest urutan ID. Seluruh perubahan status memeriksa nilai lama di Redis lewat EVAL lalu memakai satu HSET. Reservasi tidak kedaluwarsa otomatis. Gunakan basis data terpisah per deployment.
+
 | Key                     | Isi                                                                               |
 | ----------------------- | --------------------------------------------------------------------------------- |
 | `reg:{campaignId}`      | Hash: registrationId → `{ id, promoter, displayName, createdAt, status, epoch? }` |
@@ -362,6 +364,8 @@ Pesan hasil klaim dibandingkan dari `paidTo` sebelum dan sesudah:
 | `nonce:{address}`       | Nonce tanda tangan, TTL 10 menit                                                  |
 
 ### 8.2 Endpoint
+
+GET pendaftaran juga memulangkan reservasi aktif kepada verifier. POST `/api/registrations/reserve` memerlukan tanda tangan verifier dan memeriksa epoch berikutnya serta tenggat sebelum membuat reservasi. Tanda tangan untuk perubahan state mengikat jaringan, vault, kampanye, aksi, nonce, dan parameter permintaan. POST batch memeriksa pengirim, tujuan, event dan digest calldata. Pengulangan konfirmasi identik diterima.
 
 | Metode dan path                      | Otorisasi                 | Fungsi                                                                                    |
 | ------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------- |
@@ -378,10 +382,10 @@ Daftar pendaftaran berisi jumlah referral per promotor dalam plaintext. Tanpa ta
 
 1. Ambil pendaftaran `verified` yang belum `batched`.
 2. Baca `promotersOf(id)` dan `lastEpoch` dari kontrak.
-3. Hitung `counts[i]` untuk setiap promotor sesuai urutan kontrak, maksimal 500. Sisanya menunggu epoch berikutnya.
+3. Urutkan berdasarkan waktu dan ID, hitung `counts[i]` sesuai urutan kontrak, maksimal 500 per promotor dan 1.000 ID total. Sisanya menunggu epoch berikutnya.
 4. Enkripsi semua `counts` sebagai `euint32` dalam satu input untuk vault dan alamat verifier.
-5. Panggil `recordBatch(id, lastEpoch + 1, encryptedValues, inputProof)`.
-6. Setelah receipt sukses, kirim `POST /api/registrations/batch` dengan ID pendaftaran dan tx hash.
+5. Susun calldata dan reservasi ID, epoch serta digest calldata melalui API sebelum meminta transaksi `recordBatch(id, lastEpoch + 1, encryptedValues, inputProof)`. Simpan hanya hash transaksi di penyimpanan lokal untuk pemulihan.
+6. Setelah receipt sukses, kirim `POST /api/registrations/batch` dengan daftar ID, epoch, dan hash transaksi. Jika gagal, muat ulang reservasi dan konfirmasi receipt asli. Enkripsi ulang secara eksplisit hanya untuk daftar dan epoch yang sama bila transaksi ditolak atau revert. Jangan kirim ulang otomatis.
 
 ## 9. Struktur repo
 

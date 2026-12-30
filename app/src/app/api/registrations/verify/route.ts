@@ -1,3 +1,5 @@
+import { SUPPORTED_CHAIN_ID, VAULT } from "@/lib/contracts";
+import { mutationDigest } from "@/lib/verifierAuth";
 import { readCampaign } from "@/lib/chain";
 import { handle, readJsonBody } from "@/lib/http";
 import { getStore, verifyRegistrations } from "@/lib/registrations";
@@ -10,9 +12,16 @@ export function POST(request: Request) {
     const campaignId = requireCampaignId(body.campaignId);
     const ids = requireIds(body.ids);
     const store = getStore();
-    await authorizeVerifier(store, campaignId, "verify", authFromHeaders(request), async (id) => {
-      return (await readCampaign(id))?.verifier;
-    });
+    await authorizeVerifier(
+      store,
+      campaignId,
+      "verify",
+      authFromHeaders(request),
+      async (id) => {
+        return (await readCampaign(id))?.verifier;
+      },
+      mutationDigest(VAULT, SUPPORTED_CHAIN_ID, ids),
+    );
     return Response.json({ registrations: await verifyRegistrations(store, campaignId, ids) });
   });
 }

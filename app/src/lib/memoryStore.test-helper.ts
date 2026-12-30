@@ -5,6 +5,15 @@ export function memoryStore(): KeyValueStore & { dump: () => Map<string, unknown
   const data = new Map<string, unknown>();
   return {
     dump: () => data,
+    async eval(_script, [key], [input]) {
+      const hash = (data.get(key) as Record<string, string> | undefined) ?? {};
+      const changes = JSON.parse(input) as [string, string | false, string | false][];
+      if (changes.some(([name, expected]) => (hash[name] ?? false) !== expected)) return 0;
+      const next = { ...hash };
+      for (const [name, , value] of changes) if (value !== false) next[name] = value;
+      data.set(key, next);
+      return 1;
+    },
     async hset(key, kv) {
       const hash = (data.get(key) as Record<string, string> | undefined) ?? {};
       const added = Object.keys(kv).filter((k) => !(k in hash)).length;

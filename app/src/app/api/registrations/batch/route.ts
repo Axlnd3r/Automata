@@ -1,4 +1,6 @@
 import { isHash } from "viem";
+import { SUPPORTED_CHAIN_ID, VAULT } from "@/lib/contracts";
+import { mutationDigest } from "@/lib/verifierAuth";
 import { checkBatchTx, readCampaign } from "@/lib/chain";
 import { handle, HttpError, readJsonBody } from "@/lib/http";
 import { getStore, markBatched } from "@/lib/registrations";
@@ -20,10 +22,17 @@ export function POST(request: Request) {
     if (typeof txHash !== "string" || !isHash(txHash)) throw new HttpError("txHash must be a transaction hash.", 400);
 
     const store = getStore();
-    await authorizeVerifier(store, campaignId, "batch", authFromHeaders(request), async (id) => {
-      return (await readCampaign(id))?.verifier;
-    });
-    await checkBatchTx(campaignId, epoch, txHash);
-    return Response.json({ registrations: await markBatched(store, campaignId, ids, epoch) });
+    const verifier = await authorizeVerifier(
+      store,
+      campaignId,
+      "batch",
+      authFromHeaders(request),
+      async (id) => {
+        return (await readCampaign(id))?.verifier;
+      },
+      mutationDigest(VAULT, SUPPORTED_CHAIN_ID, ids, epoch, txHash),
+    );
+    const digest = await checkBatchTx(campaignId, epoch, txHash, verifier);
+    return Response.json({ registrations: await markBatched(store, campaignId, ids, epoch, txHash, digest) });
   });
 }

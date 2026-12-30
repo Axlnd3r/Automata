@@ -47,7 +47,7 @@ You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BN
 2. **Promoters.** In the _Promoters_ tab add two or more promoter addresses with different rates. The rates are encrypted before they leave the browser.
 3. **Funding.** In the _Funding_ tab get test USDCMock, shield some of it into cUSDCMock (this step is public), then fund the campaign with an encrypted transfer. Reveal the budget to check it.
 4. **Signups.** As a promoter, open _Promoter_, copy the referral link and open it in another browser. Register with a nickname. This is a labelled mock event page.
-5. **Verifier.** Back in the campaign, open _Verifier_, load registrations, verify them and send the batch. The counts are encrypted as one input.
+5. **Verifier.** Open _Verifier_, load and verify registrations, then encrypt the counts. Sign a reservation for up to 1,000 signups, submit the wallet transaction and sign the receipt check. If interrupted, reload registrations and [recover the reserved epoch](docs/submission/VERIFIER.md#recovering-an-interrupted-batch).
 6. **Claim.** As the promoter, reveal your values and claim. The app tells you whether you were paid or whether the budget could not cover the claim.
 7. **Auditor.** Grant aggregate or full access to a third wallet and open _Auditor_ with it.
 8. **Public view.** Open _Public view_ without a wallet. It shows exactly what BSC testnet exposes, what an observer can and cannot infer, and lets you ask the Zama ACL whether an address may decrypt a value.
@@ -59,7 +59,7 @@ The experimental [Claim Inspector](reference/claim-audit/README.md) replays publ
 | Part                                                          | State                                                                         |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Contract `CommissionVault`                                    | Complete. 21 tests (C1 to C21) pass on the Hardhat FHEVM mock                 |
-| Web app (organizer, verifier, promoter, auditor, public view) | 54 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Web app (organizer, verifier, promoter, auditor, public view) | 66 unit tests pass. Four project wallets signed decryption permits in Chrome. |
 | Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).     |
 | Live demo URL                                                 | Not yet                                                                       |
 

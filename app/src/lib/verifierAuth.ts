@@ -1,8 +1,8 @@
-import { getAddress, isAddress, isHex, type Address, type Hex } from "viem";
+import { keccak256, toHex, getAddress, isAddress, isHex, type Address, type Hex } from "viem";
 
 // Shared by the browser (which signs) and the Route Handlers (which verify).
 
-export type VerifierAction = "list" | "verify" | "batch";
+export type VerifierAction = "list" | "verify" | "reserve" | "batch";
 
 export interface VerifierAuth {
   address: Address;
@@ -16,14 +16,26 @@ export const AUTH_HEADERS = {
   signature: "x-automata-signature",
 } as const;
 
+export function mutationDigest(
+  vault: Address,
+  chainId: number,
+  ids: string[],
+  epoch?: number,
+  hash?: Hex,
+  previous?: Hex,
+) {
+  return keccak256(toHex(JSON.stringify([vault, chainId, ids, epoch, hash, previous])));
+}
+
 /** The exact text the verifier signs. Naming the campaign and action stops a signature being reused elsewhere. */
-export function verifierMessage(campaignId: bigint, action: VerifierAction, nonce: string): string {
+export function verifierMessage(campaignId: bigint, action: VerifierAction, nonce: string, digest?: Hex): string {
   return [
     "Automata verifier access",
     `Campaign: ${campaignId.toString()}`,
     `Action: ${action}`,
     `Nonce: ${nonce}`,
-    "This signature only proves you are the campaign verifier. It does not send a transaction.",
+    ...(digest ? [`Request digest: ${digest}`] : []),
+    "This signature authorizes the stated verifier action. It does not send a transaction.",
   ].join("\n");
 }
 
