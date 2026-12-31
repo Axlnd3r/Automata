@@ -176,3 +176,30 @@ node --env-file=app/.env.local app/test/claim-receipt.mjs
 - The explicit `--recent` run matched `paidTo` and `pendingReferralsOf` at block 151457527. Another claim or batch may supersede these handles.
 - The default run requires historical state at receipt block 148971961. Both the SDK and viem testnet endpoints returned `missing trie node` on the historical read. The test exits with an error. A recent match cannot establish the state at the old block.
 - The UI reads the end of the receipt block. Other transactions in that block may affect the result. The app reports unavailable state without retrying the transaction. No new transaction was signed. Live decryption, wallet switching with the hosted relayer and a hosted Upstash run remain unverified for this revision.
+
+## Claim Inspector in the app, 31 December 2026
+
+Chrome ran the [production app test](../app/test/claim-inspector.mjs) on localhost. The public pages replayed the [saved evidence](../app/src/lib/claim-audit/snapshot.json) at block 151441347. The browser then fetched each campaign's six documented receipts directly from BSC testnet and checked its final handles at a recent block. The claim handles matched the saved replay for all three campaigns.
+
+| Campaign | Live snapshot block                                      | Receipts | Executor operations | Final handles |
+| -------: | -------------------------------------------------------- | -------: | ------------------: | ------------: |
+|        1 | [151597068](https://testnet.bscscan.com/block/151597068) |        6 |                  55 |             9 |
+|        3 | [151597072](https://testnet.bscscan.com/block/151597072) |        6 |                  47 |             6 |
+|        4 | [151597063](https://testnet.bscscan.com/block/151597063) |        6 |                  60 |            12 |
+
+The activity endpoint was unavailable during the live run. Each JSON summary identified that limitation. The browser used only the recorded hashes. App tests cover merging activity entries, campaigns outside the archive and two consecutive claims with simulated data. The activity API returns up to 200 entries. An incomplete history can prevent replay. No check proves the absence of omitted transactions that leave the checked handles unchanged.
+
+On campaign 4, Chrome rejected a copy with the wrong budget operand. The original JSON stayed identical. The panel fit a 360-pixel viewport with full handles visible. Blocking the RPC removed the export until the saved snapshot was selected again. An injected provider simulated the aggregate auditor's address. That account exported the same public summary without requesting a signature. There was no decryption or transaction submission.
+
+The [shared replay](../reference/claim-audit/README.md) passed 31 tests. Vitest passed 89 tests and Hardhat passed 34. Chrome also passed all 25 claim outcome and 42 wallet isolation checks with simulated services. TypeScript, lint and the production build passed with 19 generated pages.
+
+Run from the repository root after installing the locked packages and the [isolated browser tools](submission/VERIFIER.md). Build with the documented vault and token configured in `app/.env.local`. The first browser command simulates contract reads. The second allows public RPC reads. Both start and stop a loopback server and save local reports under `reports/claim-inspector/`.
+
+```sh
+npm --prefix app test
+npm --prefix app run typecheck
+npm --prefix app run lint
+npm --prefix app run build
+node app/test/claim-inspector.mjs
+node app/test/claim-inspector.mjs --live
+```

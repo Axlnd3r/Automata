@@ -51,15 +51,16 @@ You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BN
 6. **Claim.** As the promoter, reveal your values and claim. The app tells you whether you were paid or whether the budget could not cover the claim.
 7. **Auditor.** Grant aggregate or full access to a third wallet and open _Auditor_ with it.
 8. **Public view.** Open _Public view_ without a wallet. It shows exactly what BSC testnet exposes, what an observer can and cannot infer, and lets you ask the Zama ACL whether an address may decrypt a value.
+9. **Claim Inspector.** On `/public/4` or the campaign's auditor page, select **Inspect claims**. Expand the transfer and accounting steps to compare the handles. **Test altered copy** checks that substituting the requested payment for the transferred amount breaks the budget rule. **Check on BSC** reads the receipts and recent vault state. **Export JSON** saves a public summary for this campaign.
 
 ## Status
 
-The experimental [Claim Inspector](reference/claim-audit/README.md) replays public receipt data for the three documented campaigns with claims. It checks which encrypted handles feed the accounting updates. A rule match leaves the payment outcome and amount undisclosed.
+The [Claim Inspector](reference/claim-audit/README.md) includes saved public evidence for campaigns 1, 3 and 4. For other campaigns it uses the app activity log. A match shows how the supplied transactions used encrypted handles. The payment outcome and amount remain undisclosed. The [browser checks](docs/EVIDENCE.md#claim-inspector-in-the-app-31-december-2026) cover the saved and live paths.
 
 | Part                                                          | State                                                                         |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                    |
-| Web app (organizer, verifier, promoter, auditor, public view) | 78 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Web app (organizer, verifier, promoter, auditor, public view) | 89 unit tests pass. Four project wallets signed decryption permits in Chrome. |
 | Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).     |
 | Live demo URL                                                 | Not yet                                                                       |
 
