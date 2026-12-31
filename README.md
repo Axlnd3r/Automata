@@ -43,6 +43,8 @@ See [PRIVACY.md](PRIVACY.md) for the full model, the known leaks and the trust a
 
 ## Try it
 
+Open **Public view** to browse campaigns without a wallet. **Privacy details** explains what each address can see. Drag the eye and hand on the home page or focus it and use the arrow keys. Press Enter or double-click to reset it. Browsers without WebGL 2 show a static rendering.
+
 You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BNB Chain's faucet guide](https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/) for funding options. You can mint test USDCMock from the app.
 
 1. **Organizer.** Open _Organizer_, connect, and create a campaign with two deadlines.
@@ -62,7 +64,7 @@ The [Claim Inspector](reference/claim-audit/README.md) includes saved public evi
 | Part                                                          | State                                                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                     |
-| Web app (organizer, verifier, promoter, auditor, public view) | 137 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Web app (organizer, verifier, promoter, auditor, public view) | 141 unit tests pass. Four project wallets signed decryption permits in Chrome. |
 | Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).      |
 | Live demo URL                                                 | [Automata on BSC testnet](https://automata-one-blue.vercel.app)                |
 
@@ -113,6 +115,8 @@ Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the ignored `app/
 Deploy the web app and its API together. [Verifier signatures](docs/submission/VERIFIER.md) now include the chain ID and vault address. Reload older tabs and sign a fresh request. If a batch was already submitted, check the receipt before retrying.
 
 The Vercel project is `automata`. Deploy from `app/` with the Next.js preset. The [deployment configuration](app/vercel.json) uses `npm ci` and the Singapore function region. Production uses the four public chain and contract settings above, the SDK's default RPC, and two Upstash secrets. Keep Redis credentials out of the browser bundle and preview deployments.
+
+From the repository root, install the [isolated browser tools](docs/submission/VERIFIER.md#verifier-receipt-regression) and run `node app/test/terminal-ui.mjs` after the app build. This exercises the local UI in Chrome with external browser requests blocked. It uses no signing credentials.
 
 ### Deploy and run the testnet checks
 

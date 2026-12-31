@@ -293,3 +293,7 @@ Local checks after the campaign 5 run used synthetic registrations. The browser 
 The [live browser run](submission/WALLET.md#production-verification-on-31-december-2026) tested the public URL above using the real BSC testnet ACL and Zama relayer. The temporary account passed 6 checks and the promoters passed 37. Seven reads completed, four in campaign 4 and three in campaign 5. Five initial timestamp validation errors recovered on retry. No transactions were sent.
 
 The regression run passed 137 app tests, 34 Hardhat tests and 103 offline browser checks. Compilation, type checking, lint, the production build and local Redis scenarios passed. The [campaign 4 receipt](https://testnet.bscscan.com/tx/0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3) matched epoch 1 and was rejected for epoch 2. The app lockfile checks returned zero published npm findings. This is an internal verification of selected flows. A separate security review and extension-specific tests remain outstanding.
+
+## Local interface checks, 31 December 2026
+
+The UI build generated 19 static pages and passed type checking, lint and 141 app tests. The [Chrome regression](../app/test/terminal-ui.mjs) passed all 15 checks twice, including five viewport sizes from 320 to 1366 pixels wide, an emulated swipe, keyboard rotation, the WebGL fallback, privacy dialog, role navigation and connection errors. The 103 offline wallet, verifier, claim and decryption checks also passed. These runs used a local build and did not sign a real permit or send a transaction.

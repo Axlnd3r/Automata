@@ -345,8 +345,9 @@ Pesan hasil klaim dibandingkan dari `paidTo` sebelum dan sesudah:
 
 ### 7.5 Desain
 
-- Huruf sans sistem untuk teks, monospace untuk alamat dan handle. Handle disingkat `0x1a2b…9f0e`.
-- Warna netral ditambah satu warna aksen solid, tanpa gradien. Kontras minimal WCAG AA.
+- Inter untuk teks, JetBrains Mono untuk label, alamat dan handle. Kedua font disajikan lokal. Handle disingkat `0x1a2b…9f0e`.
+- Teks `#e4dfda` di atas kanvas `#12130f`. Pantulan merah muda hanya pada logo 3D. Kontras minimal WCAG AA.
+- Beranda memuat logo WebGL 2 yang bisa diputar, jam lokal, tautan peran dan tombol Privacy details untuk membuka daftar data terenkripsi dan publik. Tampilkan WebP saat WebGL tidak tersedia (D-038).
 - Nilai terenkripsi tampil sebagai ikon gembok, label "Encrypted", dan tombol "Reveal".
 - Mobile-first. Satu kolom di layar kecil.
 - Kalimat tetap di beranda dan Tampilan publik: "Amounts are encrypted. Addresses and timing are public."
