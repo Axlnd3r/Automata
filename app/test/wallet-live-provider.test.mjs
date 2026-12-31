@@ -50,6 +50,18 @@ describe('live wallet signing scope', () => {
     expect(validate(data)).toEqual(data);
     expect(() => validate(data, promoterB.address)).toThrow();
   });
+  it('limits the injected provider to the selected campaign', async () => {
+    const origin = 'http://127.0.0.1:8080';
+    let path = '/promoter/5';
+    const frame = { url: () => origin + path };
+    const page = { mainFrame: () => frame, exposeBinding: vi.fn(), addInitScript: vi.fn() };
+    await expect(attachWallet(page, origin, [promoterA], vi.fn(), 0n)).rejects.toThrow(/positive/);
+    await attachWallet(page, origin, [promoterA], vi.fn(), 5n);
+    const request = page.exposeBinding.mock.calls[0][1];
+    await expect(request({ frame }, 'eth_requestAccounts')).resolves.toEqual([promoterA.address]);
+    path = '/promoter/4';
+    await expect(request({ frame }, 'eth_accounts')).rejects.toThrow(/document/);
+  });
   it('rejects other pages, transaction methods and requests outside the active click', async () => {
     const origin = 'http://127.0.0.1:8080';
     const frame = { url: () => origin + '/promoter/4' };

@@ -26,15 +26,16 @@ export function checkPermit([from, json], expected) {
   return { domain, types, message, primaryType };
 }
 
-export async function attachWallet(page, origin, accounts, record) {
+export async function attachWallet(page, origin, accounts, record, campaign = 4n) {
+  if (typeof campaign !== 'bigint' || campaign <= 0n) throw new Error('Choose a positive campaign ID.');
   let connected = false;
   let current = accounts[0];
   let authorized;
   let signed = 0;
   let blocked = 0;
   await page.exposeBinding('automataWallet', async ({ frame }, method, params) => {
-    if (frame !== page.mainFrame() || !['/promoter/4', '/public/4'].some((path) => frame.url() === origin + path)) {
-      throw new Error('Unexpected document. Return to campaign 4.');
+    if (frame !== page.mainFrame() || !['/promoter/', '/public/'].some((path) => frame.url() === origin + path + campaign)) {
+      throw new Error('Unexpected document. Return to the selected campaign.');
     }
     if (method === 'eth_requestAccounts') connected = true;
     if (method === 'eth_accounts' || method === 'eth_requestAccounts') return connected ? [current.address] : [];
