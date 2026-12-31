@@ -207,3 +207,18 @@ export function verify(input: Evidence, pin: Context) {
   check(claims.length > 0, 'no claim to verify');
   return claims;
 }
+
+/** Try the wrong debit on a copy. Only rejection by this specific rule is a successful control. */
+export function testBudgetLink(input: Evidence, pin: Context, claim: Claim) {
+  const copy = structuredClone(input);
+  const debit = copy.rows.find((r) => r.hash === claim.hash)?.ops.at(-2);
+  check(debit?.name === 'FheSub', 'No budget operation');
+  debit.args.rhs = claim.requested;
+  try {
+    verify(copy, pin);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('budget must use sent')) return;
+    throw error;
+  }
+  throw new Error('The altered debit was accepted. Do not rely on this report.');
+}

@@ -9,8 +9,8 @@ import {
   type Hex,
   type TransactionReceipt,
 } from 'viem';
-import { commissionVaultAbi as abi } from '../../app/src/lib/abi/CommissionVault.ts';
-import { mockConfidentialTokenAbi as tokenAbi } from '../../app/src/lib/abi/MockConfidentialToken.ts';
+import { commissionVaultAbi as abi } from '../abi/CommissionVault.ts';
+import { mockConfidentialTokenAbi as tokenAbi } from '../abi/MockConfidentialToken.ts';
 import { check, word, type Context, type Evidence, type Row, type State, type Operation } from './trace.ts';
 
 export interface Source {

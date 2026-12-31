@@ -1,9 +1,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { isHash } from 'viem';
 import { hashes, source } from './source.ts';
-import { collect } from './rpc.ts';
-import { verify } from './verify.ts';
-import { check } from './trace.ts';
+import { collect } from '../../app/src/lib/claim-audit/rpc.ts';
+import { verify } from '../../app/src/lib/claim-audit/verify.ts';
+import { check } from '../../app/src/lib/claim-audit/trace.ts';
 const dir = 'reports/claim-audit';
 try {
   const args = process.argv.slice(2);

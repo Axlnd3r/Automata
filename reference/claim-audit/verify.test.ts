@@ -2,16 +2,26 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { type TransactionReceipt, zeroHash } from 'viem';
-import { source } from './source.ts';
-import { decode } from './rpc.ts';
-import type { Evidence, Row } from './trace.ts';
-import { verify } from './verify.ts';
+import { hashes, source } from './source.ts';
+import { decode } from '../../app/src/lib/claim-audit/rpc.ts';
+import type { Evidence, Row } from '../../app/src/lib/claim-audit/trace.ts';
+import { verify } from '../../app/src/lib/claim-audit/verify.ts';
 function required<T>(value: T | undefined): T {
   assert.ok(value !== undefined);
   return value;
 }
 const captured = JSON.parse(readFileSync('reports/claim-audit/snapshot.json', 'utf8')) as Evidence;
 const run = (s: Evidence) => verify(s, source.context);
+void test('the web app ships a replayable public capture and the installed executor events', () => {
+  const dir = 'app/src/lib/claim-audit/';
+  const shipped = JSON.parse(readFileSync(dir + 'snapshot.json', 'utf8')) as Evidence;
+  assert.deepEqual(JSON.parse(readFileSync(dir + 'executor-events.json', 'utf8')), source.executorAbi);
+  assert.deepEqual(shipped.context, source.context);
+  assert.deepEqual(run(shipped), run(captured));
+  assert.deepEqual(shipped.rows, captured.rows);
+  assert.ok(shipped.rows.every((r) => hashes.includes(r.hash)));
+  assert.ok(!JSON.stringify(shipped).includes('"inputProof"'));
+});
 const pick = (e: Evidence, kind: string) => required(e.rows.find((r) => r.kind === kind && r.id === '1'));
 const claim = (e: Evidence) => pick(e, 'Claimed');
 const result = (e: Evidence) => run(e)[0];

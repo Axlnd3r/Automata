@@ -1,7 +1,7 @@
 import type { Hex } from 'viem';
-import { collect, type Source } from './rpc.ts';
-import { check, type Evidence } from './trace.ts';
-import { verify, type Claim } from './verify.ts';
+import { collect, type Source } from '../../app/src/lib/claim-audit/rpc.ts';
+import { check, type Evidence } from '../../app/src/lib/claim-audit/trace.ts';
+import { testBudgetLink, verify, type Claim } from '../../app/src/lib/claim-audit/verify.ts';
 
 declare const SAVED: Evidence;
 declare const CONFIG: Source;
@@ -142,19 +142,13 @@ function render(snapshot: Evidence, mode: string) {
 pick.onchange = show;
 byId('test').onclick = () => {
   const c = claims[pick.selectedIndex];
-  const copy = structuredClone(current);
-  const entry = copy.rows.find((r) => r.hash === c.hash)?.ops.at(-2);
-  check(entry?.name === 'FheSub', 'No budget operation');
-  entry.args.rhs = c.requested;
   experiment.dataset.active = 'true';
   try {
-    verify(copy, CONFIG.context);
-    experiment.textContent = 'Unexpected acceptance. Do not rely on this check.';
+    testBudgetLink(current, CONFIG.context, c);
+    experiment.textContent = 'Altered copy rejected · budget must use sent';
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    experiment.textContent = message.includes('budget must use sent')
-      ? 'Altered copy rejected · ' + message
-      : 'Test inconclusive · ' + message;
+    experiment.textContent = 'Test inconclusive · ' + message;
   }
 };
 byId('save').onclick = () => {

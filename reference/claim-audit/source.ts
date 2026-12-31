@@ -3,8 +3,8 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { encodeAbiParameters, getAddress, isHash, keccak256, type Abi, type Hex } from 'viem';
 import { bscTestnet } from '@zama-fhe/sdk/chains';
-import { check } from './trace.ts';
-import type { Source } from './rpc.ts';
+import { check } from '../../app/src/lib/claim-audit/trace.ts';
+import type { Source } from '../../app/src/lib/claim-audit/rpc.ts';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const dir = 'ignition/deployments/chain-97';

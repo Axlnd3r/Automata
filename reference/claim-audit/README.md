@@ -2,6 +2,12 @@
 
 This experimental F13 report checks how a CommissionVault settlement used public FHEVM handles on BSC testnet. It does not request a wallet, a decryption permit or a private key.
 
+## In the app
+
+Open **Claim Inspector** on a public campaign or on its auditor page. The [shared verifier](../../app/src/lib/claim-audit/verify.ts) also powers the standalone report below. The app includes a public snapshot for campaigns 1, 3 and 4. **Check on BSC** combines the recorded hashes with the campaign activity log and reads the receipts and a recent state directly from the RPC. A missing log limits the check to the documented transactions. An empty history cannot establish that nobody claimed.
+
+The app exports a campaign summary with transaction hashes, public handles and the source block. The standalone tool exports the complete normalized evidence instead. To update the app's checked-in snapshot and event ABI, run the default collector, then `node reference/claim-audit/export.ts` and the regression tests. Review the public data before committing it. The app builds without the root dependencies or a local `reports/` directory.
+
 ## Run from the repository root
 
 Use Node 24.23.0 and the root lockfile. No Hardhat deployment or application server is needed. The first command installs the toolchain. The second reads the public testnet RPC from the Zama SDK. The remaining commands use local files.

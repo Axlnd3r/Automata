@@ -1,8 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { source } from './source.ts';
-import type { Evidence } from './trace.ts';
-import { verify } from './verify.ts';
+import type { Evidence } from '../../app/src/lib/claim-audit/trace.ts';
+import { verify } from '../../app/src/lib/claim-audit/verify.ts';
 
 const path = 'reports/claim-audit/';
 const input = JSON.parse(await readFile(path + 'snapshot.json', 'utf8')) as Evidence;
