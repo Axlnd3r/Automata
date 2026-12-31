@@ -1,0 +1,75 @@
+.tour {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.tour-heading {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.tour-heading h1 { margin-top: 8px; text-wrap: balance; }
+.tour-heading > p:not(.telemetry), .vision-plan > p:not(.telemetry) {
+  width: min(100%, 66ch);
+  text-wrap: pretty;
+}
+.tour .btn { width: fit-content; }
+.walkthrough, .vision-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 64px;
+}
+.tour-steps { display: grid; gap: 16px; }
+.tour-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: clamp(20px, 2vw, 30px);
+  line-height: 1.13;
+  letter-spacing: -.035em;
+}
+.tour-steps button { text-align: start; }
+.tour-steps [aria-current], .tour-steps button:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.tour-action, .vision-pair > *, .vision-plan {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.tour-action { gap: 24px; }
+.tour-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: 8px;
+  gap: 12px;
+}
+.tour-stats div { display: flex; flex-direction: column-reverse; justify-content: end; gap: 6px; }
+.tour-stats dt { font: 400 12px/1.25 var(--font-mono); letter-spacing: -.05em; text-transform: uppercase; }
+.tour-stats dd { font-size: clamp(36px, 4vw, 64px); line-height: 1; letter-spacing: -.055em; }
+.tour-handles { display: grid; grid-template-columns: auto 1fr; gap: 4px 24px; }
+.tour-handles dd { font-family: var(--font-mono); }
+.tour-footer, .tour-buttons { display: flex; gap: 12px 20px; align-items: center; flex-wrap: wrap; }
+.tour-footer { margin-top: auto; justify-content: space-between; }
+.vision-plan ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 20px;
+}
+.vision-plan h3 { font-size: 22px; letter-spacing: -.035em; margin: 8px 0; }
+@media (max-width: 800px) {
+  .tour { gap: 36px; }
+  .walkthrough, .vision-pair, .vision-plan ol { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .tour-steps { gap: 8px; }
+  .tour-steps li { font-size: 18px; gap: 12px; }
+  .tour-steps button { padding-block: 6px; }
+  .tour-stats { gap: 4px; }
+  .tour-stats div { justify-content: start; }
+  .tour-buttons { gap: 8px; }
+  .tour-footer { gap: 16px; }
+}
