@@ -203,3 +203,15 @@ npm --prefix app run build
 node app/test/claim-inspector.mjs
 node app/test/claim-inspector.mjs --live
 ```
+
+## Wallet changes on BSC testnet, 31 December 2026
+
+The [live browser test](submission/WALLET.md) uses the existing campaign 4, one Chrome tab and the hosted Zama testnet relayer. An injected EIP-1193 test provider emits account changes. The local Hardhat keystore supplies the two actual promoter signers. The test checks each permit's signer, domain, vault, token and one-day duration. No new claim or other transaction was submitted.
+
+In the first run with both accounts, A revealed the documented payout. B saw locked fields and could reveal their own rate. Returning to A required a new click. A successful relayer response was held until B was active. The promoter view stayed locked when it was released. The onchain ACL and SDK denied B access to A's rate.
+
+Two initial HTTP 400 responses on the promoter page were followed by successful requests. On the public page, after switching from B to A, another HTTP 400 ended the only attempt. The test timed out waiting for A's value. The runner also had an overly narrow success text selector. It now checks the full status message. The [offline reproduction](../app/test/public-decryption.mjs) established that the UI labelled a request failure as an access refusal.
+
+The public page now tries decryption at most three times per click. A wallet change cancels the retry. An SDK `NotEntitledError` stops immediately. Other failures produce a separate error. Two of the four browser checks failed before the fix. All four passed afterward. The five retry unit tests went from four passing to five. Vitest passed 104 tests. Chrome passed the 42 wallet isolation and 25 claim outcome checks with simulated services. Lint, typecheck and the production build passed with 19 generated pages.
+
+On the updated build a fresh unprivileged account received an explicit ACL and SDK denial. This probe had no successful relayer reads. The full post-fix rerun with the two project accounts still requires a local keystore unlock. The successful promoter checks above belong to the earlier run. The final public-page decryption, subsequent switch and disconnect remain unverified on the updated build.

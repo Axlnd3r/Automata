@@ -57,14 +57,16 @@ You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BN
 
 The [Claim Inspector](reference/claim-audit/README.md) includes saved public evidence for campaigns 1, 3 and 4. For other campaigns it uses the app activity log. A match shows how the supplied transactions used encrypted handles. The payment outcome and amount remain undisclosed. The [browser checks](docs/EVIDENCE.md#claim-inspector-in-the-app-31-december-2026) cover the saved and live paths.
 
-| Part                                                          | State                                                                         |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                    |
-| Web app (organizer, verifier, promoter, auditor, public view) | 89 unit tests pass. Four project wallets signed decryption permits in Chrome. |
-| Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).     |
-| Live demo URL                                                 | Not yet                                                                       |
+| Part                                                          | State                                                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                     |
+| Web app (organizer, verifier, promoter, auditor, public view) | 104 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).      |
+| Live demo URL                                                 | Not yet                                                                        |
 
 The [claim regression tests](docs/EVIDENCE.md#claim-results-30-december-2026) cover exact base units, zero-rate settlements, short budgets and missing receipt state. The [wallet isolation regression](docs/EVIDENCE.md#wallet-isolation-30-december-2026) runs 42 checks in Chrome with simulated wallet and relayer services.
+
+The [live wallet test](docs/submission/WALLET.md) switches between the project promoters on campaign 4 in one Chrome tab. It uses the deployed vault and hosted Zama relayer. A test provider forwards scoped decryption permits to local signers and rejects transaction requests.
 
 The mock tests compute in cleartext. On BSC testnet, promoter A claimed 6 cUSDCMock. The organizer and aggregate auditor each decrypted 20 funded, 6 paid and 14 remaining. A second campaign recorded all 20 promoters in one batch. The Chrome test used a third campaign and temporary local Redis. Promoter B claimed 3 cUSDCMock for one verified signup.
 
