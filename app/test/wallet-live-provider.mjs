@@ -3,6 +3,7 @@ import { getAddress, isHex, verifyTypedData } from 'viem';
 import snapshot from '../src/lib/claim-audit/snapshot.json' with { type: 'json' };
 
 export const [promoterA, promoterB] = snapshot.states.find((state) => state.id === '4').members;
+export const productionOrigin = 'https://automata-one-blue.vercel.app';
 const { vault, token } = snapshot.context;
 const permitType = 'UserDecryptRequestVerification';
 const fields = 'publicKey:bytes contractAddresses:address[] startTimestamp:uint256 durationDays:uint256 extraData:bytes';
@@ -27,6 +28,9 @@ export function checkPermit([from, json], expected) {
 }
 
 export async function attachWallet(page, origin, accounts, record, campaign = 4n) {
+  if (origin !== productionOrigin && !/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) {
+    throw new Error('Unexpected wallet origin. Use the local server or the documented Automata deployment.');
+  }
   if (typeof campaign !== 'bigint' || campaign <= 0n) throw new Error('Choose a positive campaign ID.');
   let connected = false;
   let current = accounts[0];

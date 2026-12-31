@@ -5,11 +5,15 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { bscTestnet } from '@zama-fhe/sdk/chains';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
-import { attachWallet, promoterA, promoterB } from './wallet-live-provider.mjs';
+import { attachWallet, productionOrigin, promoterA, promoterB } from './wallet-live-provider.mjs';
+import { checkReferrals } from './wallet-live-referrals.mjs';
 
 const probe = process.argv.includes('--probe');
 const { chromium } = createRequire(resolve('tmp/verifier-tools/package.json'))('playwright-core');
-const dir = 'reports/wallet-live';
+const target = process.env.AUTOMATA_WALLET_TARGET ?? 'local';
+if (!['local', 'production'].includes(target)) throw new Error('Use local or production for AUTOMATA_WALLET_TARGET.');
+const production = target === 'production';
+const dir = production ? 'reports/wallet-production' : 'reports/wallet-live';
 mkdirSync(dir, { recursive: true });
 const file = dir + (probe ? '/probe.log' : '/promoters.log');
 writeFileSync(file, new Date().toISOString() + '\n');
@@ -31,7 +35,7 @@ async function signers() {
     throw new Error('Run the documented Hardhat command in a private terminal.');
   }
   stage = 'Hardhat keystore unlock';
-  process.title = 'Automata T8 - campaign 4 decryption only';
+  process.title = 'Automata T8 - ' + target + ' decryption only';
   record('Unlock Hardhat locally for promoter A and B. No transactions. Do not paste the password into chat.');
   const a = privateKeyToAccount(await chain.accounts[1].getHexString());
   stage = 'promoter B key resolution';
@@ -209,13 +213,11 @@ async function promoterCheck(page, wallet, successes) {
 
 let server;
 let browser;
-try {
-  const accounts = await signers();
-  stage = 'production server startup';
+async function startLocal() {
   server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '0'], {
     cwd: resolve('app'), stdio: ['ignore', 'pipe', 'ignore'],
   });
-  const origin = await new Promise((ok, fail) => {
+  return new Promise((ok, fail) => {
     const timer = setTimeout(() => fail(new Error('Start the production build first.')), 30000);
     server.once('exit', () => { clearTimeout(timer); fail(new Error('Next.js exited.')); });
     server.stdout.on('data', (chunk) => {
@@ -223,26 +225,52 @@ try {
       if (url) { clearTimeout(timer); ok(url); }
     });
   });
-  stage = 'Chrome connection';
-  browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
-  const page = await browser.newPage();
+}
+
+async function runCampaign(origin, accounts, campaign) {
+  stage = 'Chrome connection for campaign ' + campaign;
+  record('Opening ' + (production ? origin : 'local build') + ' campaign ' + campaign);
+  const page = await browser.newPage({ serviceWorkers: 'block' });
   page.setDefaultTimeout(90000);
-  const wallet = await attachWallet(page, origin, accounts, record);
+  const wallet = await attachWallet(page, origin, accounts, record, campaign);
   const successes = await watchRelayer(page);
   page.on('pageerror', () => record('WARN Uncaught browser exception during ' + stage));
   page.on('requestfailed', (r) => {
     if (new URL(r.url()).protocol === 'https:') record('WARN Network failure during ' + stage);
   });
-  await page.goto(origin + (probe ? '/public/4' : '/promoter/4'));
+  const url = origin + (probe ? '/public/' : '/promoter/') + campaign;
+  const response = await page.goto(url);
+  check(response?.status() === 200 && page.url() === url, 'Expected campaign URL returned HTTP 200');
   await page.getByRole('button', { name: 'Connect wallet' }).click();
   await page.locator('header [title="' + accounts[0].address + '"]').waitFor();
-  if (!probe) await promoterCheck(page, wallet, successes);
-  await publicCheck(page, wallet, successes);
+  if (campaign === 5n) {
+    stage = 'campaign 5 referral isolation';
+    await checkReferrals(page, wallet, accounts, successes, check);
+  } else {
+    if (!probe) await promoterCheck(page, wallet, successes);
+    await publicCheck(page, wallet, successes);
+  }
   await checkStorage(page);
   const { signed, blocked } = wallet.stats();
   check(signed >= accounts.length && blocked === 0, 'Only the expected scoped signing requests were made');
-  record('DONE ' + (probe ? 'Unprivileged probe' : 'Promoter isolation') + ' · permits ' + signed +
-    ' · successful relayer reads ' + successes() + ' · transactions 0');
+  const reads = successes();
+  record('Campaign ' + campaign + ' · permits ' + signed + ' · successful relayer reads ' + reads);
+  await page.close();
+  return { signed, reads };
+}
+
+try {
+  const accounts = await signers();
+  stage = 'production server startup';
+  const origin = production ? productionOrigin : await startLocal();
+  stage = 'Chrome launch';
+  browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+  const results = [await runCampaign(origin, accounts, 4n)];
+  if (production && !probe) results.push(await runCampaign(origin, accounts, 5n));
+  const permits = results.reduce((sum, r) => sum + r.signed, 0);
+  const reads = results.reduce((sum, r) => sum + r.reads, 0);
+  record('DONE ' + (probe ? 'Unprivileged probe' : 'Promoter isolation') + ' · permits ' + permits +
+    ' · successful relayer reads ' + reads + ' · transactions 0');
 } catch (error) {
   const code = /\bHHE\d+\b/.exec(error.message)?.[0];
   if (code === 'HHE50000') {

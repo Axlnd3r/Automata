@@ -50,6 +50,28 @@ describe('live wallet signing scope', () => {
     expect(validate(data)).toEqual(data);
     expect(() => validate(data, promoterB.address)).toThrow();
   });
+  it.each([
+    'https://unrelated.test',
+    'http://automata-one-blue.vercel.app',
+    'https://automata-one-blue.vercel.app/other',
+    'https://automata-one-blue.vercel.app.example.org',
+  ])('never injects the project signer into %s', async (origin) => {
+    const page = { exposeBinding: vi.fn(), addInitScript: vi.fn() };
+    await expect(attachWallet(page, origin, [promoterA], vi.fn())).rejects.toThrow(/origin/);
+    expect(page.exposeBinding).not.toHaveBeenCalled();
+    expect(page.addInitScript).not.toHaveBeenCalled();
+  });
+  it('allows the deployed campaign and refuses a subsequent cross-origin navigation', async () => {
+    const origin = 'https://automata-one-blue.vercel.app';
+    let url = origin + '/promoter/5';
+    const frame = { url: () => url };
+    const page = { mainFrame: () => frame, exposeBinding: vi.fn(), addInitScript: vi.fn() };
+    await attachWallet(page, origin, [promoterA], vi.fn(), 5n);
+    const request = page.exposeBinding.mock.calls[0][1];
+    await expect(request({ frame }, 'eth_requestAccounts')).resolves.toEqual([promoterA.address]);
+    url = 'https://unrelated.test/promoter/5';
+    await expect(request({ frame }, 'eth_accounts')).rejects.toThrow(/document/);
+  });
   it('limits the injected provider to the selected campaign', async () => {
     const origin = 'http://127.0.0.1:8080';
     let path = '/promoter/5';
