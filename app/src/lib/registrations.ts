@@ -1,5 +1,4 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { Redis } from "@upstash/redis";
 import type { Address } from "viem";
 import type { Activity } from "./activity";
 import { HttpError } from "./http";
@@ -15,23 +14,6 @@ export interface KeyValueStore {
   lrange(key: string, start: number, stop: number): Promise<string[]>;
   set(key: string, value: string, opts: { ex: number; nx: true } | { ex: number }): Promise<unknown>;
   getdel(key: string): Promise<unknown>;
-  incr(key: string): Promise<number>;
-  expire(key: string, seconds: number): Promise<0 | 1>;
-}
-
-let redis: Redis | undefined;
-
-export function getStore(): KeyValueStore {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) {
-    throw new HttpError(
-      "Registrations are not configured: set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN on the server.",
-      503,
-    );
-  }
-  redis ??= new Redis({ url, token, automaticDeserialization: false });
-  return redis;
 }
 
 export type RegistrationStatus = "pending" | "verified" | "batched";
@@ -98,18 +80,4 @@ export async function appendActivity(store: KeyValueStore, campaignId: bigint, a
 export async function listActivity(store: KeyValueStore, campaignId: bigint): Promise<Activity[]> {
   const raw = await store.lrange(`activity:${campaignId}`, 0, 199);
   return raw.map((value) => JSON.parse(value) as Activity);
-}
-
-/** Fixed-window rate limit. Returns false once `limit` requests arrived in the current window. */
-export async function allowRequest(
-  store: KeyValueStore,
-  scope: string,
-  client: string,
-  limit: number,
-  windowSeconds: number,
-): Promise<boolean> {
-  const key = `rl:${scope}:${client}`;
-  const count = await store.incr(key);
-  if (count === 1) await store.expire(key, windowSeconds);
-  return count <= limit;
 }

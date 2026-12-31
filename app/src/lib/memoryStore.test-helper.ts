@@ -5,7 +5,12 @@ export function memoryStore(): KeyValueStore & { dump: () => Map<string, unknown
   const data = new Map<string, unknown>();
   return {
     dump: () => data,
-    async eval(_script, [key], [input]) {
+    async eval(_script, [key], [input, , increment]) {
+      if (key.startsWith("rl:")) {
+        const next = Number(data.get(key) ?? 0) + Number(increment);
+        data.set(key, next);
+        return [next, Number(input)];
+      }
       const hash = (data.get(key) as Record<string, string> | undefined) ?? {};
       const changes = JSON.parse(input) as [string, string | false, string | false][];
       if (changes.some(([name, expected]) => (hash[name] ?? false) !== expected)) return 0;
@@ -40,14 +45,6 @@ export function memoryStore(): KeyValueStore & { dump: () => Map<string, unknown
       const value = data.get(key) ?? null;
       data.delete(key);
       return value;
-    },
-    async incr(key) {
-      const next = Number(data.get(key) ?? 0) + 1;
-      data.set(key, String(next));
-      return next;
-    },
-    async expire() {
-      return 1;
     },
   };
 }

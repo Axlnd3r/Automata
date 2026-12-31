@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
 // Only single-key commands are supported. EVAL also includes a script and the number of keys.
-const commands = new Set(['incr', 'expire', 'set', 'getdel', 'hset', 'hgetall', 'lpush', 'lrange', 'del', 'exists']);
+const commands = new Set(['set', 'getdel', 'hset', 'hgetall', 'lpush', 'lrange', 'del', 'exists']);
 
 export async function runWithUpstash(client, scenario, label) {
   const prefix = 'automata:test:' + randomUUID() + ':';
@@ -10,8 +10,9 @@ export async function runWithUpstash(client, scenario, label) {
   const seen = new Set();
   function scoped(command) {
     const [name] = command;
-    const index = name === 'eval' ? 3 : 1;
-    if (name === 'eval') {
+    const script = name === 'eval' || name === 'evalsha';
+    const index = script ? 3 : 1;
+    if (script) {
       assert.equal(Number(command[2]), 1);
     } else {
       assert.ok(commands.has(name), 'Unexpected Redis command in verifier test.');

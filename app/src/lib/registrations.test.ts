@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Address, Hex } from "viem";
 import { HttpError } from "./http";
 import { memoryStore } from "./memoryStore.test-helper";
+import { allowRequest } from "./redis";
 import {
-  allowRequest,
   appendActivity,
   cleanDisplayName,
   consumeNonce,
@@ -135,10 +135,34 @@ describe("activity log", () => {
 });
 
 describe("allowRequest", () => {
-  it("allows up to the limit in a window", async () => {
-    const store = memoryStore();
-    const results = [];
-    for (let i = 0; i < 4; i++) results.push(await allowRequest(store, "register", "1.2.3.4", 3, 60));
-    expect(results).toEqual([true, true, true, false]);
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["register", 10, 600],
+    ["nonce", 30, 60],
+    ["activity", 30, 60],
+  ] as const)("allows up to the %s limit in a window", async (scope, limit, seconds) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(0);
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test");
+    const counts = new Map<string, number>();
+    vi.stubGlobal("fetch", async (_url: string, { body }: RequestInit) => {
+      const [[command, , keyCount, key, cap, duration, step]] = JSON.parse(String(body));
+      expect([command, keyCount, cap, duration, step]).toEqual(["eval", 1, limit, seconds * 1000, 1]);
+      expect(key).toMatch(new RegExp("^rl:" + scope + ":"));
+      const count = (counts.get(key) ?? 0) + 1;
+      counts.set(key, count);
+      return Response.json([{ result: [count, cap] }]);
+    });
+    for (let i = 0; i < limit; i++) expect(await allowRequest(scope, "1.2.3.4")).toBe(true);
+    expect(await allowRequest(scope, "1.2.3.4")).toBe(false);
+    expect(await allowRequest(scope, "1.2.3.5")).toBe(true);
+    vi.setSystemTime(seconds * 1000);
+    expect(await allowRequest(scope, "1.2.3.4")).toBe(true);
   });
 });

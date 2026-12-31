@@ -2,14 +2,15 @@ import { isHash } from "viem";
 import { isActivityKind } from "@/lib/activity";
 import { checkActivityTx, readCampaign } from "@/lib/chain";
 import { clientIp, handle, HttpError, readJsonBody } from "@/lib/http";
-import { allowRequest, appendActivity, getStore, listActivity } from "@/lib/registrations";
+import { allowRequest, getStore } from "@/lib/redis";
+import { appendActivity, listActivity } from "@/lib/registrations";
 import { requireCampaignId } from "@/lib/verifierAccess";
 
 /** POST /api/activity — public. Logs a mined transaction after checking its receipt onchain. */
 export function POST(request: Request) {
   return handle(async () => {
     const store = getStore();
-    if (!(await allowRequest(store, "activity", clientIp(request), 30, 60))) {
+    if (!(await allowRequest("activity", clientIp(request)))) {
       throw new HttpError("Too many requests. Wait a minute and try again.", 429);
     }
     const body = await readJsonBody(request);

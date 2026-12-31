@@ -2,7 +2,8 @@ import { isHash } from "viem";
 import { chainTime, readCampaign } from "@/lib/chain";
 import { SUPPORTED_CHAIN_ID, VAULT } from "@/lib/contracts";
 import { handle, HttpError, readJsonBody } from "@/lib/http";
-import { getStore, reserveBatch } from "@/lib/registrations";
+import { getStore } from "@/lib/redis";
+import { reserveBatch } from "@/lib/registrations";
 import { authFromHeaders, authorizeVerifier, requireCampaignId, requireIds } from "@/lib/verifierAccess";
 import { mutationDigest } from "@/lib/verifierAuth";
 

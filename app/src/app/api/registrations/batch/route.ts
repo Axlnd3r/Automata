@@ -3,7 +3,8 @@ import { SUPPORTED_CHAIN_ID, VAULT } from "@/lib/contracts";
 import { mutationDigest } from "@/lib/verifierAuth";
 import { checkBatchTx, readCampaign } from "@/lib/chain";
 import { handle, HttpError, readJsonBody } from "@/lib/http";
-import { getStore, markBatched } from "@/lib/registrations";
+import { getStore } from "@/lib/redis";
+import { markBatched } from "@/lib/registrations";
 import { authFromHeaders, authorizeVerifier, requireCampaignId, requireIds } from "@/lib/verifierAccess";
 
 /**

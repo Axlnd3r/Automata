@@ -2,7 +2,8 @@ import { SUPPORTED_CHAIN_ID, VAULT } from "@/lib/contracts";
 import { mutationDigest } from "@/lib/verifierAuth";
 import { readCampaign } from "@/lib/chain";
 import { handle, readJsonBody } from "@/lib/http";
-import { getStore, verifyRegistrations } from "@/lib/registrations";
+import { getStore } from "@/lib/redis";
+import { verifyRegistrations } from "@/lib/registrations";
 import { authFromHeaders, authorizeVerifier, requireCampaignId, requireIds } from "@/lib/verifierAccess";
 
 /** POST /api/registrations/verify — verifier only: pending → verified. */

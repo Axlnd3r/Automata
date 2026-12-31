@@ -1,7 +1,8 @@
 import { getAddress, isAddress } from "viem";
 import { chainTime, isPromoter, readCampaign } from "@/lib/chain";
 import { clientIp, handle, HttpError, readJsonBody } from "@/lib/http";
-import { allowRequest, cleanDisplayName, createRegistration, getStore, registrationSheet } from "@/lib/registrations";
+import { allowRequest, getStore } from "@/lib/redis";
+import { cleanDisplayName, createRegistration, registrationSheet } from "@/lib/registrations";
 import { authFromHeaders, authorizeVerifier, requireCampaignId } from "@/lib/verifierAccess";
 
 /**
@@ -11,7 +12,7 @@ import { authFromHeaders, authorizeVerifier, requireCampaignId } from "@/lib/ver
 export function POST(request: Request) {
   return handle(async () => {
     const store = getStore();
-    if (!(await allowRequest(store, "register", clientIp(request), 10, 600))) {
+    if (!(await allowRequest("register", clientIp(request)))) {
       throw new HttpError("Too many registrations from this network. Try again in 10 minutes.", 429);
     }
     const body = await readJsonBody(request);

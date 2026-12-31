@@ -34,7 +34,7 @@ const { outputFiles } = buildSync({
     export { POST as reserve } from './app/api/registrations/reserve/route';
     export { POST as batch } from './app/api/registrations/batch/route';
     export { GET as activity, POST as log } from './app/api/activity/route';
-    export { getStore } from './lib/registrations';
+    export { getStore } from './lib/redis';
     export { memoryStore } from './lib/memoryStore.test-helper';
     export * from './lib/verifierAuth';
     export { commissionVaultAbi } from './lib/contracts';
@@ -45,7 +45,7 @@ const { outputFiles } = buildSync({
   write: false,
   bundle: true,
   platform: 'node',
-  external: ['viem', 'viem/*', '@upstash/redis', '@zama-fhe/sdk/chains'],
+  external: ['viem', 'viem/*', '@upstash/redis', '@upstash/ratelimit', '@zama-fhe/sdk/chains'],
   define: Object.fromEntries(
     Object.entries({
       NEXT_PUBLIC_CHAIN_ID: '97',
