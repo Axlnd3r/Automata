@@ -278,3 +278,12 @@ Local checks after the campaign 5 run used synthetic registrations. The browser 
 - The existing wallet, claim and public decryption scripts passed 42, 25 and 4 checks. Receipt recovery took three simulated submissions across three epochs.
 - The signed API scenario passed with five signups in memory and through an isolated Redis instance. The local Redis checks covered 5 and 1,000 rows and removed all seven adapter test keys.
 - The production server on loopback returned the expected headers for three pages, a 400 response for a missing nonce address and a 401 response for an unsigned registration list.
+
+## Public deployment, 31 December 2026
+
+[Automata](https://automata-one-blue.vercel.app) runs on Vercel with the existing BSC testnet contracts. The CLI resolved the public URL to production deployment `dpl_67PQtWfNiRoWyrcAiZGgVtbtHR2z` for release `343c004`. The deployment was Ready with functions in `sin1` (Singapore). The release included the Next.js app and API. No repository push or contract deployment was needed.
+
+- The first build reported seven npm findings. After the scoped `ws` override and build dependency updates in D-036, the clean Vercel install reported zero findings. The local production and full app lockfile checks also reported zero. These checks cover published npm advisories.
+- The release passed 132 unit tests, type checking, lint, a 19-page build, the API and receipt recovery scenarios, and 103 offline browser checks.
+- A fresh Chrome session passed 25 checks on the final public URL. [Campaign 4](https://automata-one-blue.vercel.app/public/4) loaded. [Campaign 5](https://automata-one-blue.vercel.app/public/5) showed two promoters and epoch 1. Its activity feed returned the three expected public entries. The organizer view required a wallet.
+- An unsigned registration list returned HTTP 401. The nonce endpoint returned HTTP 400 without an address. All three API responses included `Cache-Control: no-store`. This public check used read-only calls and did not sign a permit, send a transaction or add registrations.

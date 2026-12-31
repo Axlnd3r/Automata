@@ -6,6 +6,8 @@ Built for the Zama track ("Confidential Onchain Finance") of the BNB Privacy Hac
 
 **Amounts are encrypted. Addresses and timing are public.**
 
+[Open the live demo](https://automata-one-blue.vercel.app) or [view campaign 5](https://automata-one-blue.vercel.app/public/5) without a wallet.
+
 ## The problem
 
 On BSC every stablecoin payout can be read by anyone. An event organizer who pays promoters per result publishes each promoter's rate, each promoter's performance and the whole marketing budget. Every promoter publishes their income. It is like pinning every payslip to a public notice board.
@@ -62,7 +64,7 @@ The [Claim Inspector](reference/claim-audit/README.md) includes saved public evi
 | Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                     |
 | Web app (organizer, verifier, promoter, auditor, public view) | 132 unit tests pass. Four project wallets signed decryption permits in Chrome. |
 | Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).      |
-| Live demo URL                                                 | Not yet                                                                        |
+| Live demo URL                                                 | [Automata on BSC testnet](https://automata-one-blue.vercel.app)                |
 
 The [claim regression tests](docs/EVIDENCE.md#claim-results-30-december-2026) cover exact base units, zero-rate settlements, short budgets and missing receipt state. The [wallet isolation regression](docs/EVIDENCE.md#wallet-isolation-30-december-2026) runs 42 checks in Chrome with simulated wallet and relayer services.
 
@@ -109,6 +111,8 @@ Set `NEXT_PUBLIC_VAULT_ADDRESS` to `0xa06dD56B57275B903ccF0d67146FE0209259D0ae` 
 Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the ignored `app/.env` for registrations and the activity log. The [server client](app/src/lib/redis.ts) reads these values on demand. Missing credentials return HTTP 503. Each IP has separate fixed windows of 10 registration attempts per 10 minutes, 30 nonce requests per minute and 30 activity submissions per minute. The deployment proxy must supply the client IP.
 
 Deploy the web app and its API together. [Verifier signatures](docs/submission/VERIFIER.md) now include the chain ID and vault address. Reload older tabs and sign a fresh request. If a batch was already submitted, check the receipt before retrying.
+
+The Vercel project is `automata`. Deploy from `app/` with the Next.js preset. The [deployment configuration](app/vercel.json) uses `npm ci` and the Singapore function region. Production uses the four public chain and contract settings above, the SDK's default RPC, and two Upstash secrets. Keep Redis credentials out of the browser bundle and preview deployments.
 
 ### Deploy and run the testnet checks
 
