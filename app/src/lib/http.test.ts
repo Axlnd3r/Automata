@@ -1,11 +1,24 @@
 import { Redis } from "@upstash/redis";
 import { afterEach, expect, it, vi } from "vitest";
 import { handle, HttpError } from "./http";
+import { configProblems } from "./contracts";
 
 vi.mock("./contracts", () => ({ configProblems: [] }));
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  configProblems.length = 0;
+});
+
+it.each([200, 201, 401, 502, 503])("prevents caching API responses with status %i", async (status) => {
+  if (status === 503) configProblems.push("Missing configuration.");
+  const response = await handle(async () => {
+    if (status === 401) throw new HttpError("Sign again.", 401);
+    if (status === 502) throw new Error("Network error");
+    return Response.json({ nonce: "fixture" }, { status });
+  });
+  expect(response.status).toBe(status);
+  expect(response.headers.get("cache-control")).toBe("no-store");
 });
 
 it("keeps Redis commands and registration details out of failed API responses", async () => {

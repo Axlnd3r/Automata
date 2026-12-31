@@ -1,5 +1,6 @@
 import { MAX_BATCH_IDS } from "./aggregate";
 import { verifyMessage, type Address, type Hex } from "viem";
+import { SUPPORTED_CHAIN_ID, VAULT } from "./contracts";
 import { parseCampaignId } from "./format";
 import { HttpError } from "./http";
 import { consumeNonce, type KeyValueStore } from "./registrations";
@@ -61,7 +62,7 @@ export async function authorizeVerifier(
   try {
     valid = await verifyMessage({
       address: auth.address,
-      message: verifierMessage(campaignId, action, auth.nonce, digest),
+      message: verifierMessage(VAULT, SUPPORTED_CHAIN_ID, campaignId, action, auth.nonce, digest),
       signature: auth.signature,
     });
   } catch {

@@ -19,7 +19,8 @@ export function useVerifierApi(campaignId: bigint, account: Address) {
 
   async function authHeaders(action: VerifierAction, digest?: Hex): Promise<Record<string, string>> {
     const { nonce } = await getJson<{ nonce: string }>(`/api/nonce?address=${account}`);
-    const signature = await signMessage({ account, message: verifierMessage(campaignId, action, nonce, digest) });
+    const message = verifierMessage(VAULT, SUPPORTED_CHAIN_ID, campaignId, action, nonce, digest);
+    const signature = await signMessage({ account, message });
     return { [AUTH_HEADERS.address]: account, [AUTH_HEADERS.nonce]: nonce, [AUTH_HEADERS.signature]: signature };
   }
 

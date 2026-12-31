@@ -45,6 +45,6 @@ export function GET(request: Request) {
     await authorizeVerifier(store, campaignId, "list", authFromHeaders(request), async (id) => {
       return (await readCampaign(id))?.verifier;
     });
-    return Response.json(await registrationSheet(store, campaignId), { headers: { "Cache-Control": "no-store" } });
+    return Response.json(await registrationSheet(store, campaignId));
   });
 }

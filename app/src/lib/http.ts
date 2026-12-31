@@ -15,6 +15,13 @@ export class HttpError extends Error {
  * status; anything else is a 502 because it almost always comes from Redis or the RPC.
  */
 export async function handle(run: () => Promise<Response>): Promise<Response> {
+  const response = await runHandler(run);
+  // Nonces, mutation results and errors need the same policy as the signed registration list.
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
+
+async function runHandler(run: () => Promise<Response>): Promise<Response> {
   if (configProblems.length > 0) {
     return Response.json({ error: `The server is not configured: ${configProblems.join(" ")}` }, { status: 503 });
   }

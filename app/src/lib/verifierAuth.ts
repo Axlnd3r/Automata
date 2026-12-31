@@ -27,10 +27,19 @@ export function mutationDigest(
   return keccak256(toHex(JSON.stringify([vault, chainId, ids, epoch, hash, previous])));
 }
 
-/** The exact text the verifier signs. Naming the campaign and action stops a signature being reused elsewhere. */
-export function verifierMessage(campaignId: bigint, action: VerifierAction, nonce: string, digest?: Hex): string {
+/** Show the deployment in the wallet, including for read-only requests that have no mutation digest. */
+export function verifierMessage(
+  vault: Address,
+  chainId: number,
+  campaignId: bigint,
+  action: VerifierAction,
+  nonce: string,
+  digest?: Hex,
+): string {
   return [
     "Automata verifier access",
+    `Chain ID: ${chainId}`,
+    `Vault: ${getAddress(vault)}`,
     `Campaign: ${campaignId.toString()}`,
     `Action: ${action}`,
     `Nonce: ${nonce}`,

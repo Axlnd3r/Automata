@@ -93,25 +93,26 @@ export async function connectChain(record) {
 
 export async function signedApi(base, signer, action = 'list', confirmation) {
   const endpoint = base + '/api/registrations';
-  const res = await fetch(base + '/api/nonce?address=' + signer.address);
+  const res = await fetch(base + '/api/nonce?address=' + signer.address, { redirect: 'error' });
   assert.equal(res.status, 200);
   const { nonce } = await res.json();
   assert.match(nonce, /^[a-f0-9]{32}$/);
   const digest = confirmation && mutationDigest(vault, 97, confirmation.ids, 1, confirmation.txHash);
-  const signature = await signer.signMessage({ message: verifierMessage(id, action, nonce, digest) });
+  const signature = await signer.signMessage({ message: verifierMessage(vault, 97, id, action, nonce, digest) });
   const headers = {
     [AUTH_HEADERS.address]: signer.address, [AUTH_HEADERS.nonce]: nonce, [AUTH_HEADERS.signature]: signature,
     'content-type': 'application/json',
   };
   if (confirmation) {
     const body = JSON.stringify({ ...confirmation, epoch: 1, campaignId: String(id) });
-    const result = await fetch(endpoint + '/batch', { method: 'POST', headers, body });
+    const result = await fetch(endpoint + '/batch', { method: 'POST', headers, body, redirect: 'error' });
     assert.equal(result.status, 200);
     return result.json();
   }
   const url = endpoint + '?campaignId=' + id;
-  const result = await fetch(url, { headers });
+  const options = { headers, redirect: 'error' };
+  const result = await fetch(url, options);
   assert.equal(result.status, 200);
-  assert.equal((await fetch(url, { headers })).status, 401);
+  assert.equal((await fetch(url, options)).status, 401);
   return result.json();
 }

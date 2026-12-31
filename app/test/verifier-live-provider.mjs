@@ -62,7 +62,7 @@ export async function attachOrganizer(page, base, signer, state, send, record) {
         assert.equal(frame.url(), base + '/organizer/' + id);
         assert.equal(getAddress(params[1]), organizer);
         assert.ok(nonce && ['list', 'verify', 'reserve', 'batch'].includes(action));
-        assert.equal(message, verifierMessage(id, action, nonce, digest));
+        assert.equal(message, verifierMessage(vault, 97, id, action, nonce, digest));
         if (action === 'list') assert.equal(digest, undefined);
         if (action === 'verify') assert.equal(digest, mutationDigest(vault, 97, auth.selection));
         if (action === 'reserve') {

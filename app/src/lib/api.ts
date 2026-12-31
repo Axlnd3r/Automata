@@ -1,5 +1,7 @@
 // Browser-side calls to the app's Route Handlers. Every handler answers errors as { error }.
 
+const requestPolicy = { cache: "no-store", redirect: "error", mode: "same-origin" } as const;
+
 export async function readApiError(response: Response): Promise<string> {
   try {
     const body: unknown = await response.json();
@@ -12,6 +14,7 @@ export async function readApiError(response: Response): Promise<string> {
 
 export async function postJson<T>(path: string, body: unknown, headers: Record<string, string> = {}): Promise<T> {
   const response = await fetch(path, {
+    ...requestPolicy,
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
@@ -21,7 +24,7 @@ export async function postJson<T>(path: string, body: unknown, headers: Record<s
 }
 
 export async function getJson<T>(path: string, headers: Record<string, string> = {}): Promise<T> {
-  const response = await fetch(path, { headers, cache: "no-store" });
+  const response = await fetch(path, { ...requestPolicy, headers });
   if (!response.ok) throw new Error(await readApiError(response));
   return (await response.json()) as T;
 }

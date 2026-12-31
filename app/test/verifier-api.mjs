@@ -78,12 +78,13 @@ async function auth(action, payload) {
   const digest =
     payload &&
     api.mutationDigest(vault, 97, payload.ids, payload.epoch, payload.digest ?? payload.txHash, payload.previous);
-  const signature = await signer.signMessage({ message: api.verifierMessage(id, action, nonce.nonce, digest) });
+  const signature = await signer.signMessage({ message: api.verifierMessage(vault, 97, id, action, nonce.nonce, digest) });
   return { 'x-automata-address': address, 'x-automata-nonce': nonce.nonce, 'x-automata-signature': signature };
 }
 async function checked(response, expected) {
   const json = await response.json();
   assert.equal(response.status, expected, `Expected HTTP ${expected}, received ${response.status}.`);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
   return json;
 }
 const list = async () =>
