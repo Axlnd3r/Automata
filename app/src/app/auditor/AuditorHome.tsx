@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Address } from "viem";
-import { RequireWallet } from "@/components/RequireWallet";
+import { RoleHome } from "@/components/RoleHome";
 import { useCampaigns } from "@/lib/campaign";
 import { describeError } from "@/lib/errors";
 import { shortHex } from "@/lib/format";
@@ -34,15 +34,11 @@ function AuditedCampaigns({ account }: { account: Address }) {
 
 export function AuditorHome() {
   return (
-    <main className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">Auditor</h1>
-        <p className="text-sm text-muted">
-          Check that campaign funds were used within budget. Aggregate access opens the totals; full access also opens
-          each promoter&apos;s values.
-        </p>
-      </div>
-      <RequireWallet>{(account) => <AuditedCampaigns account={account} />}</RequireWallet>
-    </main>
+    <RoleHome
+      role="Auditor"
+      description="Check campaign totals against the budget. Full access also lets you see each promoter’s values."
+    >
+      {(account) => <AuditedCampaigns account={account} />}
+    </RoleHome>
   );
 }

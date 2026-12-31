@@ -12,7 +12,7 @@ export function PublicIndex() {
       <div>
         <h1 className="text-xl font-semibold">Public view</h1>
         <p className="text-sm font-medium">Amounts are encrypted. Addresses and timing are public.</p>
-        <p className="text-sm text-muted">Every campaign in the vault, as anyone can read it from BSC testnet.</p>
+        <p className="mt-1">Explore campaigns on BSC testnet without a wallet.</p>
       </div>
       {error ? (
         <p className="text-sm text-danger">{describeError(error, "Could not load campaigns.")}</p>
@@ -21,16 +21,32 @@ export function PublicIndex() {
       ) : campaigns.length === 0 ? (
         <p className="text-sm text-muted">No campaigns yet.</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="campaigns" aria-label="Public campaigns">
           {[...campaigns].reverse().map((c) => (
-            <li key={c.id.toString()} className="card text-sm">
-              <Link href={`/public/${c.id}`} className="link font-medium">
+            <li key={c.id.toString()}>
+              <Link href={`/public/${c.id}`} className="link">
                 Campaign #{c.id.toString()}
               </Link>
-              <p className="mt-1 text-muted">
-                Organizer <span className="font-mono">{shortHex(c.organizer)}</span> · claims until{" "}
-                {formatDateTime(c.claimDeadline)}
-              </p>
+              <dl>
+                <div>
+                  <dt className="telemetry">Organizer</dt>
+                  <dd className="font-mono" title={c.organizer}>
+                    {shortHex(c.organizer)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="telemetry">Last epoch</dt>
+                  <dd>{c.lastEpoch.toString()}</dd>
+                </div>
+                <div>
+                  <dt className="telemetry">Referrals until</dt>
+                  <dd>{formatDateTime(c.referralDeadline)}</dd>
+                </div>
+                <div>
+                  <dt className="telemetry">Claims until</dt>
+                  <dd>{formatDateTime(c.claimDeadline)}</dd>
+                </div>
+              </dl>
             </li>
           ))}
         </ul>

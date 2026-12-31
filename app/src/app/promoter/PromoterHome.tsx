@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Address } from "viem";
 import { useReadContracts } from "wagmi";
-import { RequireWallet } from "@/components/RequireWallet";
+import { RoleHome } from "@/components/RoleHome";
 import { useCampaigns } from "@/lib/campaign";
 import { commissionVaultAbi, VAULT } from "@/lib/contracts";
 import { describeError } from "@/lib/errors";
@@ -20,7 +20,9 @@ function MyPromotions({ account }: { account: Address }) {
   const mine = campaigns.filter((_, i) => membership.data?.[i]?.result === true);
 
   if (error || membership.error) {
-    return <p className="text-sm text-danger">{describeError(error ?? membership.error, "Could not load campaigns.")}</p>;
+    return (
+      <p className="text-sm text-danger">{describeError(error ?? membership.error, "Could not load campaigns.")}</p>
+    );
   }
   if (isLoading || (campaigns.length > 0 && membership.isLoading)) {
     return <p className="text-sm text-muted">Loading campaigns…</p>;
@@ -53,15 +55,11 @@ function MyPromotions({ account }: { account: Address }) {
 
 export function PromoterHome() {
   return (
-    <main className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">Promoter</h1>
-        <p className="text-sm text-muted">
-          Share your referral link, see your rate and earnings, and claim your commission. Other promoters cannot see
-          your numbers.
-        </p>
-      </div>
-      <RequireWallet>{(account) => <MyPromotions account={account} />}</RequireWallet>
-    </main>
+    <RoleHome
+      role="Promoter"
+      description="Share your referral link, reveal your earnings and claim your commission. Other promoters cannot see your numbers."
+    >
+      {(account) => <MyPromotions account={account} />}
+    </RoleHome>
   );
 }

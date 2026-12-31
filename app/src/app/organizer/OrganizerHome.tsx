@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Address } from "viem";
-import { RequireWallet } from "@/components/RequireWallet";
+import { RoleHome } from "@/components/RoleHome";
 import { useCampaigns } from "@/lib/campaign";
 import { describeError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
@@ -44,24 +44,19 @@ function MyCampaigns({ account }: { account: Address }) {
 
 export function OrganizerHome() {
   return (
-    <main className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">Organizer</h1>
-        <p className="text-sm text-muted">
-          Create a campaign, add promoters with encrypted rates, fund it, and send verified referrals.
-        </p>
-      </div>
-      <RequireWallet>
-        {(account) => (
-          <>
-            <CreateCampaignForm account={account} />
-            <section className="flex flex-col gap-3">
-              <h2 className="font-medium">Your campaigns</h2>
-              <MyCampaigns account={account} />
-            </section>
-          </>
-        )}
-      </RequireWallet>
-    </main>
+    <RoleHome
+      role="Organizer"
+      description="Create a campaign, add promoters with encrypted rates, fund it and send verified referrals."
+    >
+      {(account) => (
+        <>
+          <CreateCampaignForm account={account} />
+          <section className="flex flex-col gap-3">
+            <h2 className="font-medium">Your campaigns</h2>
+            <MyCampaigns account={account} />
+          </section>
+        </>
+      )}
+    </RoleHome>
   );
 }

@@ -36,13 +36,15 @@ export function RegistrationForm() {
         : undefined;
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4">
-      <p className="w-fit rounded border border-warning px-2 py-0.5 text-xs font-medium text-warning">Mock event</p>
-      <h1 className="text-xl font-semibold">Sign up for the event</h1>
-      <p className="text-sm text-muted">
-        This is a demo signup page for campaign #{campaignId?.toString() ?? "?"}. It stores only the display name you
-        type, the promoter who referred you and the time. No email, no wallet needed.
-      </p>
+    <main className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-x-16 lg:items-start">
+      <div className="flex flex-col gap-4">
+        <p className="w-fit rounded border border-warning px-2 py-0.5 text-xs font-medium text-warning">Mock event</p>
+        <h1 className="text-xl font-semibold">Sign up for the event</h1>
+        <p className="text-sm text-muted">
+          This is a demo signup page for campaign #{campaignId?.toString() ?? "?"}. It stores only the display name you
+          type, the promoter who referred you and the time. No email, no wallet needed.
+        </p>
+      </div>
       {linkProblem ? (
         <p className="text-sm text-danger" role="alert">
           {linkProblem}

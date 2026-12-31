@@ -25,7 +25,7 @@ interface CampaignSummaryProps {
 
 export function CampaignSummary({ campaign, promoterCount, totals, format }: CampaignSummaryProps) {
   return (
-    <section className="card grid gap-4 sm:grid-cols-2">
+    <section className={totals && format ? "card grid gap-4 sm:grid-cols-2" : "card"}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
         <dt className="text-muted">Organizer</dt>
         <dd>

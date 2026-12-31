@@ -119,9 +119,9 @@ function Campaign({ id }: { id: bigint }) {
 export function PublicCampaign() {
   const id = parseCampaignId(useParams<{ id: string }>().id);
   return (
-    <main className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-semibold">Public view · campaign #{id?.toString() ?? "?"}</h1>
+    <main className="grid gap-4 lg:grid-cols-2 lg:gap-x-16 items-start">
+      <div className="lg:col-span-2">
+        <h1 className="text-balance">Public view · campaign #{id?.toString() ?? "?"}</h1>
         <p className="text-sm font-medium">Amounts are encrypted. Addresses and timing are public.</p>
         <p className="text-sm text-muted">This page shows exactly what anyone can read from BSC testnet. No wallet needed.</p>
       </div>
