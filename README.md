@@ -1,14 +1,14 @@
 # Automata
 
-Pay promoters per verified signup in stablecoins. Rates, earnings and payouts stay encrypted onchain, computed with FHE, and only the right people can decrypt them.
+Automata lets event organizers pay promoters for each verified signup. The vault uses Zama’s fully homomorphic encryption (FHE) to calculate commissions while rates, referral counts, budgets and payouts stay encrypted onchain.
 
-Built for the Zama track ("Confidential Onchain Finance") of the BNB Privacy Hackathon on HackQuest. Runs on BSC testnet (chain ID 97) with Zama FHEVM and the ERC-7984 token cUSDCMock.
+Built for the Zama track ("Confidential Onchain Finance") of the BNB Privacy Hackathon on HackQuest. Runs on BNB Smart Chain testnet (chain ID 97) with Zama FHEVM and the ERC-7984 test token cUSDCMock.
 
-**Amounts are encrypted. Addresses and timing are public.**
+**Amounts are encrypted. Addresses, transaction times and promoter counts are public.**
 
 [Open the live app](https://automata-one-blue.vercel.app), [inspect campaign 4](https://automata-one-blue.vercel.app/public/4) without a wallet, or read [the case for Automata and the proposed pilot](docs/submission/JUDGES.md).
 
-[See Automata in 20 screenshots](docs/submission/GALLERY.md) · Follow a referral, compare access by role and check a claim against saved testnet receipts.
+[Follow a commission](#how-a-commission-works) · [See Automata in 20 screenshots](docs/submission/GALLERY.md) · [Try the demo](#try-it)
 
 [![Automata home page with the interactive emblem and links to each role](docs/submission/screenshots/01-home.png)](docs/submission/GALLERY.md)
 
@@ -16,9 +16,31 @@ Built for the Zama track ("Confidential Onchain Finance") of the BNB Privacy Hac
 
 An ordinary public token transfer exposes a promoter’s payout. Someone who knows the signup count can infer the negotiated rate. Organizers still need to account for spending, and promoters need to check their pay without giving competitors access to their terms.
 
-## The solution
+## How a commission works
 
-Automata is a commission vault. The organizer funds a campaign and registers promoters with rates that are encrypted in the browser. A verifier records verified signups per promoter as one encrypted vector per epoch. When a promoter claims, the contract multiplies the encrypted rate by the encrypted signup count, compares the result with the encrypted budget, and pays in full or pays zero, without anyone seeing the numbers. Each party can decrypt only the values the contract has shared with them.
+The organizer encrypts each promoter’s rate in the browser. A verifier reviews signups offchain and submits one encrypted count per promoter in a single batch. When a promoter claims, the vault requests the full commission if the budget covers it or zero otherwise.
+
+```mermaid
+flowchart TD
+    accTitle: From referral to commission
+    accDescr: A verified signup counts toward a promoter’s commission. The vault clears pending referrals only when the token transfers the full amount owed.
+    setup["Organizer sets rates<br/>and funds a campaign"]
+    signup["Visitor signs up via<br/>a promoter’s link"]
+    batch["Verifier submits<br/>encrypted signup counts"]
+    claim["Promoter claims"]
+    vault["Vault computes<br/>rate × pending referrals"]
+    settled{"Paid in full?"}
+    paid["Deduct the payout and<br/>clear paid referrals"]
+    pending["Keep referrals pending<br/>for a later claim"]
+
+    setup --> signup --> batch --> claim --> vault --> settled
+    settled -->|Yes| paid
+    settled -->|No| pending
+```
+
+**Example.** Three verified signups at 2 cUSDCMock each earn 6. With 20 in the vault, a successful payout leaves 14. With only 4, the promoter receives zero and can retry after a top-up before the claim deadline.
+
+The [vault](contracts/CommissionVault.sol) uses `FHE.select` to choose the payment and decide whether to clear pending referrals. It deducts only the amount the token actually transferred. A public `Claimed` event alone cannot tell an observer whether the promoter was paid.
 
 ## Where FHE does the work
 
