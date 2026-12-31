@@ -8,6 +8,10 @@ Built for the Zama track ("Confidential Onchain Finance") of the BNB Privacy Hac
 
 [Open the live app](https://automata-one-blue.vercel.app), [inspect campaign 4](https://automata-one-blue.vercel.app/public/4) without a wallet, or read [the case for Automata and the proposed pilot](docs/submission/JUDGES.md).
 
+[See Automata in 20 screenshots](docs/submission/GALLERY.md) · Follow a referral, compare access by role and check a claim against saved testnet receipts.
+
+[![Automata home page with the interactive emblem and links to each role](docs/submission/screenshots/01-home.png)](docs/submission/GALLERY.md)
+
 ## The problem
 
 An ordinary public token transfer exposes a promoter’s payout. Someone who knows the signup count can infer the negotiated rate. Organizers still need to account for spending, and promoters need to check their pay without giving competitors access to their terms.

@@ -6,6 +6,8 @@ For the **Zama · Confidential Onchain Finance** track of the [BNB Privacy Hacka
 
 See [Why Automata?](JUDGES.md) for the short judging pitch, a wallet-free walkthrough and the proposed first 90 days after an award.
 
+The [20-screen gallery](GALLERY.md) follows a private commission from campaign setup through public receipt checks. It includes desktop and mobile views and distinguishes the mock example from BSC testnet records.
+
 Automata pays event promoters for verified signups on BNB Smart Chain. Public transfers can reveal individual earnings and negotiated rates. With Zama FHEVM, the vault computes a commission and checks a shared budget while both stay encrypted. Each promoter can reveal their own results. The organizer can grant an auditor access to campaign totals.
 
 Our [BSC testnet run](../EVIDENCE.md#campaign-4) used three promoters and five mock registrations. One encrypted batch included every promoter, even the one with zero referrals. A claimed 6 cUSDCMock. The aggregate auditor checked 20 funded, 6 paid and 14 remaining. When B tried to decrypt A’s rate, the network refused.
@@ -30,11 +32,11 @@ Files under `reports/` stay outside Git. `reports/T10/Automata-source.zip` conta
 
 The app went live on 31 December 2026. The other entries reflect the 17 December 2026 review. The submission has not been sent.
 
-| Required link                                       | Signed-out check                                                                                                           | Before submission                                                                                          |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| [Codebase](https://github.com/Axlnd3r/Automata)     | HTTP 200. The public README predates the deployment evidence.                                                              | Publish the reviewed revision and confirm the vault address and evidence links in a fresh browser session. |
-| [App website](https://automata-one-blue.vercel.app) | Signed-out Chrome loaded the home page and campaigns 4 and 5. The registration list returned HTTP 401 without a signature. | Check a fresh mock signup with an active referral window before submission.                                |
-| X post                                              | Unpublished.                                                                                                               | Open the first post and confirm the replies are readable while signed out.                                 |
-| Video pitch                                         | The local MP4 played to 03:00 in Chrome. No public URL.                                                                    | Open the hosted video without signing in. Check playback through 03:00, sound and captions.                |
+| Required link                                       | Signed-out check                                                                                                           | Before submission                                                                                                |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [Codebase](https://github.com/Axlnd3r/Automata)     | The repository returned HTTP 200 in the initial review.                                                                    | Confirm the latest revision, screenshot gallery, vault address and evidence links in a fresh signed-out session. |
+| [App website](https://automata-one-blue.vercel.app) | Signed-out Chrome loaded the home page and campaigns 4 and 5. The registration list returned HTTP 401 without a signature. | Check a fresh mock signup with an active referral window before submission.                                      |
+| X post                                              | Unpublished.                                                                                                               | Open the first post and confirm the replies are readable while signed out.                                       |
+| Video pitch                                         | The local MP4 played to 03:00 in Chrome. No public URL.                                                                    | Open the hosted video without signing in. Check playback through 03:00, sound and captions.                      |
 
 The [project schedule](../TASKS.md) targets **15 January 2027 at 23:59 WIB**. The track lists **15 January 2027 at 23:59 UTC**, seven hours later. Use the earlier project target. Once all four final URLs pass a signed-out check, submit through HackQuest and retain its confirmation.
