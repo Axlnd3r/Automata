@@ -9,36 +9,12 @@ import { SUPPORTED_CHAIN_ID } from "@/lib/contracts";
 import { describeError } from "@/lib/errors";
 import { shortHex } from "@/lib/format";
 
-const LINKS = [
-  { href: "/organizer", label: "Organizer" },
-  { href: "/promoter", label: "Promoter" },
-  { href: "/auditor", label: "Auditor" },
-  { href: "/public", label: "Public view" },
-] as const;
+import { RoleLinks } from "./RoleLinks";
+import { Wordmark } from "./DisplayType";
 
-function NavLinkList({ pathname }: { pathname: string | null }) {
-  return (
-    <nav aria-label="Roles" className="flex flex-wrap gap-1">
-      {LINKS.map(({ href, label }) => {
-        const active = pathname?.startsWith(href) ?? false;
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={`rounded px-2 py-1 text-sm ${active ? "bg-accent-soft font-medium text-accent" : "text-muted hover:text-fg"}`}
-          >
-            {label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-// usePathname reads URL data, so it sits behind Suspense to keep routes prerenderable.
 function ActiveNavLinks() {
-  return <NavLinkList pathname={usePathname()} />;
+  const pathname = usePathname();
+  return pathname && pathname !== "/" ? <RoleLinks pathname={pathname} /> : null;
 }
 
 function WalletControls() {
@@ -49,28 +25,31 @@ function WalletControls() {
 
   if (status !== "connected" || !address) {
     return (
-      <div className="flex flex-col items-end gap-1">
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={connect.isPending || status === "reconnecting"}
-          onClick={() => connect.mutate({ connector: injected() })}
-        >
-          {connect.isPending ? "Connecting…" : "Connect wallet"}
-        </button>
+      <>
+        <div className="wallet">
+          <span className="network telemetry">BSC testnet</span>
+          <button
+            type="button"
+            className="btn connect"
+            disabled={connect.isPending || status === "reconnecting"}
+            onClick={() => connect.mutate({ connector: injected() })}
+          >
+            {connect.isPending ? "Connecting…" : "Connect wallet"}
+          </button>
+        </div>
         {connect.isError && (
-          <p className="max-w-xs text-right text-xs text-danger" role="alert">
+          <p className="wallet-error" role="alert">
             {describeError(connect.error, "Could not connect.")} Install or unlock a browser wallet and try again.
           </p>
         )}
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div className="wallet connected">
       {chainId === SUPPORTED_CHAIN_ID ? (
-        <span className="rounded border border-line px-2 py-1 text-xs text-muted">BSC testnet</span>
+        <span className="network telemetry">BSC testnet</span>
       ) : (
         <button
           type="button"
@@ -98,18 +77,14 @@ function WalletControls() {
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div className="flex flex-wrap items-center gap-4">
-          <Link href="/" className="font-semibold">
-            Automata
-          </Link>
-          <Suspense fallback={<NavLinkList pathname={null} />}>
-            <ActiveNavLinks />
-          </Suspense>
-        </div>
-        <WalletControls />
-      </div>
+    <header className="site-header">
+      <Link className="brand" href="/" aria-label="Automata">
+        <Wordmark />
+      </Link>
+      <Suspense fallback={null}>
+        <ActiveNavLinks />
+      </Suspense>
+      <WalletControls />
     </header>
   );
 }

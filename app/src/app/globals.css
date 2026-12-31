@@ -1,49 +1,209 @@
 @import "tailwindcss";
+@import "./workspace.css";
 
-/* Neutral palette with one solid accent; no gradients (BLUEPRINT 7.5). Contrast meets WCAG AA. */
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: JetBrains Mono;
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  font-display: swap;
+}
+
 @theme {
-  --color-bg: #f7f7f5;
-  --color-surface: #ffffff;
-  --color-fg: #1c1c1a;
-  --color-muted: #5c5c57;
-  --color-line: #deded9;
-  --color-accent: #0b6e4f;
-  --color-accent-soft: #e3f1ec;
-  --color-danger: #b42318;
-  --color-warning: #8a5a00;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --color-midnight-carbon: #12130f;
+  --color-bone-glow: #e4dfda;
+  --color-charcoal-vein: #3c3c38;
+  --color-rose-quartz-bloom: #f5c2c8;
+  --color-bg: var(--color-midnight-carbon);
+  --color-surface: var(--color-bg);
+  --color-fg: var(--color-bone-glow);
+  --color-muted: var(--color-fg);
+  --color-line: var(--color-charcoal-vein);
+  --color-accent: var(--color-fg);
+  --color-accent-soft: var(--color-line);
+  --color-danger: var(--color-fg);
+  --color-warning: var(--color-fg);
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-weight-medium: 400;
+  --font-weight-semibold: 400;
+  --font-weight-bold: 400;
+  --text-xs--line-height: 1.25;
+  --text-sm--line-height: 1.25;
+  --text-base--line-height: 1.25;
+  --text-xl--line-height: 1.13;
+}
+
+:root {
+  color-scheme: dark;
+  --edge: clamp(20px, 4.1vw, 80px);
+  --inset: clamp(24px, 6svh, 80px);
 }
 
 body {
-  background: var(--color-bg);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  font: 400 16px/1.25 var(--font-sans);
   color: var(--color-fg);
-  font-family: var(--font-sans);
+  background: var(--color-bg);
+  font-synthesis: none;
+}
+
+::selection {
+  color: var(--color-bg);
+  background: var(--color-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 4px;
+}
+
+button:not(:disabled), summary, select {
+  cursor: pointer;
+}
+
+.telemetry, .role-links, .btn, .label, [role="tab"] {
+  font: 400 12px/1.25 var(--font-mono);
+  letter-spacing: -0.05em;
+}
+.telemetry, .label { text-transform: uppercase; }
+
+.site-header, .wallet, .role-links {
+  display: flex;
+  align-items: center;
+}
+.site-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: var(--inset) var(--edge) 0;
+  position: relative;
+  z-index: 2;
+}
+
+.brand { display: block; flex: none; }
+.wordmark { display: block; width: clamp(200px, 22vw, 370px); }
+
+.wallet {
+  position: relative;
+  justify-content: end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.connected { gap: 12px; }
+.wallet-error {
+  order: 4;
+  flex-basis: 100%;
+  text-align: end;
+  font: 400 14px/1.25 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.network { display: inline-flex; align-items: center; gap: 8px; }
+.network::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.role-links { gap: 4px; }
+.role-links a {
+  position: relative;
+  border-radius: 9999px;
+  padding: 12px 14px;
+  white-space: nowrap;
+}
+.role-links a:is(:hover,:focus-visible) .role-label, .role-links a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 @layer components {
-  .card {
-    @apply rounded-lg border border-line bg-surface p-4;
-  }
+  .card { padding: 12px; }
   .btn {
-    @apply inline-flex items-center justify-center rounded border border-line bg-surface px-3 py-1.5 text-sm font-medium text-fg hover:bg-bg disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center px-5 py-3 text-fg disabled:cursor-not-allowed disabled:opacity-50;
+    border: 1px solid var(--color-line);
+    border-radius: 9999px;
+    background: transparent;
   }
-  .btn-sm {
-    @apply px-2 py-1 text-xs;
+  .btn-primary, .btn-warning, .connect { border-color: currentColor; }
+  .btn-warning { border-style: dashed; }
+  .btn:not(:disabled):is(:hover,:focus-visible) {
+    border-color: var(--color-fg);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
-  .btn-primary {
-    @apply border-accent bg-accent text-white hover:bg-accent hover:opacity-90;
-  }
-  .btn-warning {
-    @apply border-warning text-warning;
-  }
+  .btn-sm { padding: 8px 12px; }
   .link {
-    @apply text-accent underline underline-offset-2;
+    @apply text-fg underline underline-offset-2;
+    text-decoration-thickness: 2px;
+    border-radius: 2px;
   }
   .input {
-    @apply w-full rounded border border-line bg-surface px-3 py-1.5 text-sm focus:border-accent focus:outline-none;
+    @apply block w-full border-b bg-transparent px-0 py-2 text-base;
+    border-color: color-mix(in srgb, var(--color-fg) 55%, var(--color-line));
+    border-radius: 0;
   }
-  .label {
-    @apply mb-1 block text-sm font-medium;
-  }
+  .input::placeholder { color: var(--color-fg); opacity: .68; }
+  option { background: var(--color-bg); }
+  input[type="checkbox"] { accent-color: var(--color-fg); }
+  .label { display: block; margin-bottom: 4px; }
+}
+
+main:not(.landing) {
+  padding: 64px var(--edge);
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+main:not(.landing) h1 {
+  font: 400 clamp(32px, 4vw, 64px)/1 var(--font-sans);
+  letter-spacing: -.055em;
+  margin-bottom: 12px;
+}
+main:not(.landing) h2 {
+  font: 400 clamp(22px, 2.1vw, 30px)/1.13 var(--font-sans);
+  letter-spacing: -.035em;
+}
+main:not(.landing) h1 + p { font-size: 16px; }
+main:not(.landing) :is(.card, form, dl, dd, li, section) { min-width: 0; }
+main:not(.landing) .card { padding-inline: 0; }
+main:not(.landing) .text-xs:not(.font-mono) { font-family: var(--font-mono); letter-spacing: -.04em; }
+main:not(.landing) [role="alert"], .text-warning { text-decoration: underline dotted; text-underline-offset: 3px; }
+main:not(.landing) [role="tablist"] { border: 0; }
+[role="tab"] { border: 0; border-radius: 9999px; }
+[role="tab"][aria-selected="true"] { text-decoration: underline; text-underline-offset: 4px; }
+main:not(.landing) .rounded { border-radius: 0; }
+main:not(.landing) .rounded.w-fit { border-radius: 9999px; padding: 6px 12px; }
+
+@media (max-width: 1110px) {
+  .site-header .role-links { order: 3; flex-basis: 100%; flex-wrap: wrap; margin-left: -14px; }
+}
+@media (max-width: 720px) {
+  :root { --inset: 24px; --edge: 20px; }
+  .wordmark { width: clamp(144px,39vw,225px); }
+  .site-header { gap: 12px; }
+  .wallet-error { text-align: start; }
+  .site-header .role-links { justify-content: space-between; margin: 0 -4px; }
+  .site-header .role-links a { padding: 10px 4px; }
+  .wallet .network { display: none; }
+  .wallet .btn { padding: 10px 14px; }
+  .wallet.connected { gap: 8px; }
+  .connected .btn { padding: 8px 10px; }
+  .connected .btn-warning { order: 3; }
+  .btn { min-height: 40px; }
+  main:not(.landing) { padding-block: 40px; }
+}
+@media (max-width: 380px) {
+  .site-header .role-links { gap: 2px; }
+  .site-header .role-links a { padding-inline: 2px; }
+  .wallet .connect { padding-inline: 10px; }
+  .wallet.connected { flex-basis: 100%; justify-content: start; }
 }

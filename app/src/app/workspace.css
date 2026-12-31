@@ -1,0 +1,90 @@
+.role-home:has(.role-guide) {
+  flex: 1;
+  background: url("/automata.webp") right var(--edge) center / min(43vw, 64svh) auto no-repeat;
+}
+.role-guide {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 52%;
+  gap: 64px;
+}
+.role-guide ol {
+  display: grid;
+  gap: 12px;
+}
+.role-guide li {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: clamp(20px, 2vw, 30px);
+  line-height: 1.13;
+  letter-spacing: -.035em;
+}
+.role-entry {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.role-entry .telemetry { margin-bottom: 8px; }
+
+.campaigns {
+  display: grid;
+  gap: 24px;
+  margin-top: 48px;
+}
+.campaigns li {
+  display: grid;
+  grid-template-columns: 1fr 3.8fr;
+  align-items: end;
+  gap: 16px;
+}
+.campaigns .link {
+  justify-self: start;
+  font-size: clamp(20px, 2vw, 30px);
+  letter-spacing: -.035em;
+  line-height: 1.13;
+  text-underline-offset: 4px;
+}
+.campaigns dl {
+  display: grid;
+  grid-template-columns: 1fr .75fr 1.35fr 1.35fr;
+  gap: 12px;
+}
+.campaigns dt { margin-bottom: 8px; }
+.campaigns li:not(:first-child) dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 960px) {
+  .campaigns { grid-template-columns: repeat(2,minmax(0, 1fr)); gap: 32px; margin-top: 24px; }
+  .campaigns li { grid-template-columns: 1fr; }
+  .campaigns dl { grid-template-columns: 1fr; gap: 4px; font-size: 14px; }
+  .campaigns dl > div { display: grid; grid-template-columns: 110px 1fr; gap: 4px; align-items: baseline; }
+  .campaigns dt, .campaigns li:not(:first-child) dt {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+@media (max-width: 720px) {
+  .role-home:has(.role-guide) { background: none; gap: 12px; }
+  .role-guide { width: auto; gap: 28px; }
+  .role-guide::before {
+    content: "";
+    background: url("/automata.webp") center / contain no-repeat;
+    height: clamp(150px, 26svh, 320px);
+  }
+  .role-guide ol { order: -1; }
+  .role-guide li { font-size: 18px; gap: 12px; }
+  .role-entry { font-size: 14px; }
+  .campaigns { grid-template-columns: minmax(0, 1fr); }
+}

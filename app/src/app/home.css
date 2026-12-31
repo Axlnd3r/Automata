@@ -1,0 +1,181 @@
+.landing {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: end;
+  padding: 0 var(--edge) var(--inset);
+  min-height: 560px;
+}
+
+.artifact {
+  position: absolute;
+  left: 51.5%;
+  top: 40%;
+  width: min(54vw, 83svh);
+  aspect-ratio: 81 / 68;
+  transform: translate(-50%,-50%);
+  user-select: none;
+}
+
+.artifact canvas {
+  /* Resizing the WebGL drawing buffer must not change the figure's intrinsic height. */
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("/automata.webp") center / contain no-repeat;
+}
+
+.artifact canvas[data-ready] {
+  background-image: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.artifact canvas[data-ready]:active { cursor: grabbing; }
+.artifact canvas:focus-visible { outline-offset: -12px; }
+.artifact canvas:not([data-ready]) + figcaption { display: none; }
+
+.artifact figcaption {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.artifact:has(canvas[data-ready]:is(:hover,:focus-visible)) figcaption { opacity: 1; }
+.artifact:has(canvas:active) figcaption { opacity: 0; }
+
+.home-bottom {
+  pointer-events: none;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 20px;
+}
+.home-bottom > * { pointer-events: auto; }
+.intro { justify-self: start; }
+.clock { height: 83px; }
+.clock time {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  margin-top: 10px;
+}
+.digital { display: inline-flex; gap: 2px; height: 56px; }
+.digital svg { height: 100%; width: auto; }
+.meridiem { display: flex; flex-direction: column; gap: 4px; }
+.meridiem span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 400 12px/1 var(--font-mono);
+  letter-spacing: -.05em;
+}
+.meridiem span::before {
+  display: inline-block;
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+.meridiem [data-active="true"]::before { background: currentColor; }
+.intro h1 {
+  margin-top: 16px;
+  margin-bottom: 14px;
+  font: 400 30px/1.13 var(--font-sans);
+  letter-spacing: -.036em;
+}
+.intro > p {
+  font-size: 16px;
+  line-height: 1.25;
+  width: 29ch;
+}
+.intro > .link { margin-top: 4px; font-size: 16px; }
+.home-network { justify-self: center; }
+.home-links {
+  flex-direction: column;
+  align-items: end;
+  justify-self: end;
+  margin: 0 -16px -12px 0;
+  text-transform: uppercase;
+}
+.home-links a { padding: 12px 16px; }
+.home-links .role-task {
+  position: absolute;
+  inset: 12px calc(100% + 8px) 12px auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+.home-links a:is(:hover,:focus-visible) .role-task { visibility: visible; }
+.home-links .role-task::after { content: " /"; }
+
+.privacy {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  padding: var(--inset) var(--edge);
+  overflow: auto;
+}
+.privacy[open] { display: flex; flex-direction: column; justify-content: space-between; gap: 64px; }
+.privacy-heading { font-size: clamp(32px,5vw,80px); letter-spacing: -.055em; line-height: 1.04; }
+.privacy ul { margin-top: 12px; display: grid; gap: 4px; font-size: clamp(16px,1.55vw,24px); }
+
+@media (min-width: 721px) and (max-height: 725px) {
+  :root { --inset: 28px; }
+  .artifact { width: min(54vw, 77svh); }
+  .intro h1 { font-size: 26px; margin: 12px 0; }
+}
+@media (min-width: 721px) and (max-width: 960px) {
+  .artifact { left: 55%; width: min(70vw, 68svh); }
+  .home-network { justify-self: end; }
+  .intro h1 { font-size: 26px; }
+  .home-links .role-task { display: none; }
+}
+@media (min-width: 721px) and (max-width: 960px) and (min-height: 900px) {
+  .artifact { left: 52%; top: 36%; width: min(78vw, 70svh); }
+}
+@media (max-width: 720px) {
+  .landing { padding-top: 12px; min-height: 0; overflow-x: clip; }
+  .artifact {
+    position: relative;
+    inset: auto;
+    margin: auto;
+    width: min(100vw, 61svh);
+    align-self: center;
+    transform: translateX(2.8%);
+    flex: none;
+    margin-inline: calc(-1 * var(--edge));
+  }
+  .artifact figcaption { font-size: 10px; }
+  .home-bottom {
+    margin-top: 16px;
+    grid-template-columns: 1fr auto;
+    column-gap: 4px;
+    row-gap: 28px;
+  }
+  .clock { height: auto; }
+  .clock time { gap: 6px; }
+  .digital { height: clamp(34px, 9vw, 52px); gap: 1px; }
+  .meridiem { gap: 2px; }
+  .meridiem span { font-size: 10px; }
+  .meridiem span::before { width: 8px; height: 8px; }
+  .intro h1 { font-size: clamp(20px,5.75vw,30px); margin: 16px 0 12px; }
+  .intro > p { width: auto; max-width: 29ch; }
+  .intro > p, .intro > .link { font-size: 14px; }
+  .home-links { grid-row: 1; grid-column: 2; margin: 0 -8px -12px 0; }
+  .home-links a { padding: 14px 8px; }
+  .home-links .role-task { display: none; }
+  .home-network { grid-column: 1 / -1; justify-self: start; }
+  .home-network::before { content: "BSC TESTNET  /  "; }
+}

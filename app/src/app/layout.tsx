@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 function ConfigError() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
+    <main>
       <h1 className="text-xl font-semibold">The app is not configured</h1>
       <p className="mt-2 text-sm text-muted">
         Fix these environment variables in <code className="font-mono">app/.env.local</code> (see{" "}
@@ -30,13 +30,13 @@ function ConfigError() {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">
+      <body>
         {configProblems.length > 0 ? (
           <ConfigError />
         ) : (
           <Providers>
             <SiteHeader />
-            <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</div>
+            {children}
           </Providers>
         )}
       </body>
