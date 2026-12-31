@@ -240,3 +240,14 @@ In a second run, the local Next.js production server used temporary Redis and th
 |        4 | 151608979 |        6 |                  60 |            12 |
 
 Chrome used the activity log and the documented hashes together. The 18 receipts are a subset of the 33 successful receipts checked against the deployment. The [campaign 4 batch](https://testnet.bscscan.com/tx/0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3) matched the original calldata digest. At block 151607985 both public claim handles matched. Reads of claim block 148971961 still returned `missing trie node`. No new transaction was sent.
+
+## Hosted Upstash, 31 December 2026
+
+The [signed verifier scenario](submission/VERIFIER.md#testing-the-upstash-client) ran against a dedicated hosted Upstash Redis database in Singapore. The first attempt returned HTTP 502 during registration and cleaned up its one test key. The cause was not established. PING, INCR, EXPIRE and GET then succeeded. Both the retry and the final run with the shared [Redis client](../app/src/lib/redis.ts) and Upstash rate limiter passed.
+
+- Five synthetic registrations progressed from pending to verified to batched. The handlers rejected unsigned requests, reused nonces and competing reservations. Repeating the confirmation succeeded, and the activity log contained one entry. The final run verified cleanup of seven isolated keys.
+- The local Next.js production build used hosted Redis. Reading activity returned HTTP 200. An unsigned registration list returned 401. Ten invalid submissions from one test IP returned 400 and the eleventh returned 429. The counter had a TTL and was removed. Neither Redis credential appeared in the 52 static assets checked.
+- Chrome checked campaigns 4, 1 and 3 against the BSC testnet RPC at blocks 151612826, 151612831 and 151612835. The activity endpoint was reachable. The documented receipts supplied the historical transactions. No original registration records were imported into the new database.
+- Vitest passed 111 tests. Typecheck, lint and the production build passed with 19 generated pages. The local Redis tests still passed with five and 1,000 registrations.
+
+The signed registration test used a temporary verifier and simulated BSC responses. The Chrome check used public chain reads. No project wallet submitted a new batch, and no on-chain transaction was sent.

@@ -54,10 +54,10 @@ Use Node 24 from the repository root. The [API scenario](../../app/test/verifier
 
 For a local run, use `node app/test/verifier-redis.mjs`. The adapter checks every command's key prefix. The test compares the Redis key count before and after the scenario.
 
-For a hosted run, use a dedicated Upstash test database. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the ignored `app/.env.local` or in the shell environment. Use the HTTPS REST endpoint and a write token. Keep both server-side. Run the following command.
+For a hosted run, use a dedicated Upstash test database. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the ignored `app/.env`. Use the HTTPS REST endpoint and a write token. Keep both server-side. Avoid duplicate values in `app/.env.local`, which takes precedence in Next.js. Run the following command.
 
 ```sh
-node --env-file=app/.env.local app/test/verifier-api.mjs --hosted
+node --env-file=app/.env app/test/verifier-api.mjs --hosted
 ```
 
 The hosted command exits before the first write if the endpoint or token is missing. It never falls back to in-memory storage. The [test middleware](../../app/test/verifier-upstash.mjs) prefixes every key, including Lua and rate-limit keys, with a fresh `automata:test:<uuid>:` value. It prints that prefix, deletes only keys used by the run and verifies their removal. If the process is killed or connectivity is lost, check that exact prefix for leftover test data. A successful run validates storage with signed API calls. A browser run with an actual verifier wallet, hosted storage and a new BSC batch remains a separate check.

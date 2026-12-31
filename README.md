@@ -60,7 +60,7 @@ The [Claim Inspector](reference/claim-audit/README.md) includes saved public evi
 | Part                                                          | State                                                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                     |
-| Web app (organizer, verifier, promoter, auditor, public view) | 106 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Web app (organizer, verifier, promoter, auditor, public view) | 111 unit tests pass. Four project wallets signed decryption permits in Chrome. |
 | Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).      |
 | Live demo URL                                                 | Not yet                                                                        |
 
@@ -68,7 +68,7 @@ The [claim regression tests](docs/EVIDENCE.md#claim-results-30-december-2026) co
 
 The [live wallet test](docs/submission/WALLET.md) passed [23 checks on campaign 4](docs/EVIDENCE.md#wallet-changes-on-bsc-testnet-31-december-2026) using the deployed vault and hosted Zama relayer. A test provider switched between the two project signers in one Chrome tab. The app kept a late response for A hidden from B and cleared the public decryption result on account change.
 
-The [verifier integration test](docs/submission/VERIFIER.md#testing-the-upstash-client) exercised the signed registration routes with the Upstash client, a local REST adapter and Redis 7. The [production build](docs/EVIDENCE.md#verifier-api-and-activity-log-31-december-2026) also checked 18 BSC testnet receipts through the activity API. Hosted Upstash still needs a dedicated test database.
+The [verifier integration test](docs/submission/VERIFIER.md#testing-the-upstash-client) passed with [hosted Upstash](docs/EVIDENCE.md#hosted-upstash-31-december-2026) and a temporary signer using simulated BSC data. A [separate run](docs/EVIDENCE.md#verifier-api-and-activity-log-31-december-2026) checked 18 BSC testnet receipts through the activity API with local Redis.
 
 The mock tests compute in cleartext. On BSC testnet, promoter A claimed 6 cUSDCMock. The organizer and aggregate auditor each decrypted 20 funded, 6 paid and 14 remaining. A second campaign recorded all 20 promoters in one batch. The Chrome test used a third campaign and temporary local Redis. Promoter B claimed 3 cUSDCMock for one verified signup.
 
@@ -98,12 +98,15 @@ npm run lint
 # Web app
 cd app
 npm install
-cp ../.env.example .env.local   # keep only the NEXT_PUBLIC_* and UPSTASH_* lines and fill them in
+# Configure the public addresses in .env.local and the server credentials in .env.
+# Use ../.env.example for the variable names.
 npm run dev
 npm test && npm run typecheck && npm run lint && npm run build
 ```
 
-Set `NEXT_PUBLIC_VAULT_ADDRESS` to `0xa06dD56B57275B903ccF0d67146FE0209259D0ae` and use the token addresses above for `NEXT_PUBLIC_TOKEN_ADDRESS` and `NEXT_PUBLIC_UNDERLYING_ADDRESS`. The app uses the SDK's public BSC testnet RPC unless you set `NEXT_PUBLIC_BSC_RPC_URL`. Set the server-only variables `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for mock registrations and the activity log. Those endpoints return HTTP 503 when Redis is unconfigured.
+Set `NEXT_PUBLIC_VAULT_ADDRESS` to `0xa06dD56B57275B903ccF0d67146FE0209259D0ae` and use the token addresses above for `NEXT_PUBLIC_TOKEN_ADDRESS` and `NEXT_PUBLIC_UNDERLYING_ADDRESS`. The app uses the SDK's public BSC testnet RPC unless you set `NEXT_PUBLIC_BSC_RPC_URL`.
+
+Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the ignored `app/.env` for registrations and the activity log. The [server client](app/src/lib/redis.ts) reads these values on demand. Missing credentials return HTTP 503. Each IP has separate fixed windows of 10 registration attempts per 10 minutes, 30 nonce requests per minute and 30 activity submissions per minute. The deployment proxy must supply the client IP.
 
 ### Deploy and run the testnet checks
 
