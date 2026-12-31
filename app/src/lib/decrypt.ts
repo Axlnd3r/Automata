@@ -1,4 +1,4 @@
-import type { ZamaSDK } from "@zama-fhe/sdk";
+import { NotEntitledError, type ZamaSDK } from "@zama-fhe/sdk";
 import type { Address, Hex } from "viem";
 import { isZeroHandle } from "./format";
 
@@ -41,6 +41,7 @@ export async function decryptWithRetry(
       throw new Error("The relayer returned no value for this handle.");
     } catch (error) {
       signal.throwIfAborted();
+      if (error instanceof NotEntitledError) throw error;
       lastError = error;
       if (attempt + 1 < attempts) await waitForRetry(Math.min(1_500 * 2 ** attempt, 12_000), signal);
     }

@@ -77,6 +77,7 @@ const mocks = {
   '@zama-fhe/sdk/chains': 'export const bscTestnet={aclContractAddress:"0x1234"}',
   '@zama-fhe/sdk': `
     export class UnshieldAlreadyFinalizedError extends Error {}
+    export class NotEntitledError extends Error {}
     export class ZamaSDK {
       signer={walletAccount:{getSnapshot:()=>window.wallet}};
       onWalletAccountChange(listener) {
@@ -93,6 +94,11 @@ const mocks = {
       decryption={decryptValues:async ([{encryptedValue:h}])=>{
         window.test.decryptions.push(h);
         await window.block(h);
+        if (window.test.denied) throw new NotEntitledError("Account is not entitled to decrypt.");
+        if (window.test.decryptFailures > 0) {
+          window.test.decryptFailures--;
+          throw new Error("Relayer POST failed with HTTP 400");
+        }
         return {[h]:({pending:3n,paid:6000000n,budget:14000000n,rate:2000000n,...window.test.values})[h]??0n};
       }};
     }

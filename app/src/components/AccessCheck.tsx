@@ -1,6 +1,7 @@
 "use client";
 
 import { useGrantPermit, useHasPermit, useZamaSDK } from "@zama-fhe/react-sdk";
+import { NotEntitledError } from "@zama-fhe/sdk";
 import { bscTestnet as fheBscTestnet } from "@zama-fhe/sdk/chains";
 import { useState } from "react";
 import { getAddress, isAddress, parseAbi, type Address, type Hex } from "viem";
@@ -108,12 +109,16 @@ function CheckActions({ value, account, who, setWho, begin }: CheckActionsProps)
     setBusy(true);
     try {
       if (permit.data !== true) await grant.mutateAsync([VAULT, TOKEN]);
-      const clear = await decryptWithRetry(sdk, value.handle, VAULT, 1, signal);
+      const clear = await decryptWithRetry(sdk, value.handle, VAULT, 3, signal);
       if (signal.aborted) return;
       setResult({ kind: "decrypted", text: value.format(clear) });
     } catch (error) {
       if (signal.aborted) return;
-      setResult({ kind: "refused", message: describeError(error, "The decryption was refused.") });
+      if (error instanceof NotEntitledError) {
+        setResult({ kind: "refused", message: "This account is not entitled to decrypt this value. Check the ACL or switch wallets." });
+      } else {
+        setResult({ kind: "error", message: "Could not decrypt this value. Check your wallet permit and connection, then try again." });
+      }
     } finally {
       if (!signal.aborted) setBusy(false);
     }

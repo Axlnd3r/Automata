@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { NotEntitledError } from "@zama-fhe/sdk";
 import { decryptWithRetry } from "./decrypt";
 
 const handle = "0xabc";
@@ -7,6 +8,14 @@ const vault = "0x0000000000000000000000000000000000000001";
 describe("decryptWithRetry wallet lifetime", () => {
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("preserves an ACL denial without a retry or temporary failure wrapper", async () => {
+    const denied = new NotEntitledError({ account: vault, contractAddress: vault, encryptedValue: handle });
+    const decryptValues = vi.fn().mockRejectedValue(denied);
+    const read = decryptWithRetry({ decryption: { decryptValues } }, handle, vault, 2, new AbortController().signal);
+    await expect(read).rejects.toBe(denied);
+    expect(decryptValues).toHaveBeenCalledTimes(1);
   });
 
   it("does not start a decryption after the wallet changes", async () => {
