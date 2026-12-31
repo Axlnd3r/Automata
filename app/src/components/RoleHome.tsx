@@ -49,6 +49,11 @@ export function RoleHome({ role, description, children }: Props) {
             <div className="role-entry">
               <p className="telemetry">BSC testnet / Chain 97</p>
               <p>Connect a wallet with the button at the top to continue.</p>
+              {role === "Organizer" && (
+                <Link className="link" href="/demo/practice">
+                  Follow the two-wallet guide
+                </Link>
+              )}
               <Link className="link" href="/public">
                 Browse campaigns without a wallet
               </Link>

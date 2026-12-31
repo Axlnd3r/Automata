@@ -1,6 +1,6 @@
+import Link from "next/link";
 import { Emblem } from "@/components/artifact/Emblem";
 import { LocalTime } from "@/components/LocalTime";
-import { PrivacyDetails } from "@/components/PrivacyDetails";
 import { RoleLinks } from "@/components/RoleLinks";
 import "./home.css";
 
@@ -17,7 +17,9 @@ export default function Home() {
             for verified signups.
           </h1>
           <p>Amounts are encrypted. Addresses and timing are public.</p>
-          <PrivacyDetails />
+          <Link className="link inline-block" href="/vision">
+            Why Automata?
+          </Link>
         </div>
         <div className="home-network telemetry">Chain 97&nbsp; / &nbsp;Zama FHE</div>
         <RoleLinks home />

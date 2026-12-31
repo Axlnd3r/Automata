@@ -1,3 +1,23 @@
+.home-start {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 12px/1.25 var(--font-mono);
+  letter-spacing: -.05em;
+}
+.home-start > :is(a, button) {
+  padding: 12px;
+  border-radius: 9999px;
+}
+.home-start .try-demo { border: 1px solid var(--color-fg); padding-inline: 16px; }
+.home-start > :is(a, button):is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-start .privacy {
+  font: 400 16px/1.25 var(--font-sans);
+  letter-spacing: normal;
+}
 .landing {
   position: relative;
   isolation: isolate;
@@ -131,6 +151,9 @@
 .privacy-heading { font-size: clamp(32px,5vw,80px); letter-spacing: -.055em; line-height: 1.04; }
 .privacy ul { margin-top: 12px; display: grid; gap: 4px; font-size: clamp(16px,1.55vw,24px); }
 
+@media (max-width: 1110px) {
+  .home-start { flex-basis: 100%; order: 3; }
+}
 @media (min-width: 721px) and (max-height: 725px) {
   :root { --inset: 28px; }
   .artifact { width: min(54vw, 77svh); }
@@ -146,6 +169,10 @@
   .artifact { left: 52%; top: 36%; width: min(78vw, 70svh); }
 }
 @media (max-width: 720px) {
+  .home-start { justify-content: space-between; }
+  .home-start > :is(a, button) { padding-inline: 0; }
+  .home-start .try-demo { padding-inline: 12px; }
+  .try-demo span { display: none; }
   .landing { padding-top: 12px; min-height: 0; overflow-x: clip; }
   .artifact {
     position: relative;
@@ -178,4 +205,11 @@
   .home-links .role-task { display: none; }
   .home-network { grid-column: 1 / -1; justify-self: start; }
   .home-network::before { content: "BSC TESTNET  /  "; }
+}
+@media (max-width: 420px) {
+  .artifact { width: min(100vw, 100svh - 390px); min-width: 220px; }
+}
+@media (max-width: 355px) {
+  .home-start .try-demo { padding-inline: 7px; }
+  .home-bottom { row-gap: 16px; }
 }

@@ -10,11 +10,21 @@ import { describeError } from "@/lib/errors";
 import { shortHex } from "@/lib/format";
 
 import { RoleLinks } from "./RoleLinks";
+import { PrivacyDetails } from "./PrivacyDetails";
 import { Wordmark } from "./DisplayType";
 
 function ActiveNavLinks() {
   const pathname = usePathname();
-  return pathname && pathname !== "/" ? <RoleLinks pathname={pathname} /> : null;
+  if (pathname !== "/") return <RoleLinks pathname={pathname} />;
+  return (
+    <nav className="home-start" aria-label="Get started">
+      <Link href="/demo" className="try-demo">
+        Try demo<span aria-hidden="true"> / No wallet</span>
+      </Link>
+      <Link href="/organizer">Create campaign</Link>
+      <PrivacyDetails />
+    </nav>
+  );
 }
 
 function WalletControls() {

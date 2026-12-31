@@ -50,6 +50,7 @@ export function OrganizerHome() {
     >
       {(account) => (
         <>
+          <Link className="link self-start" href="/demo/practice">Follow the two-wallet guide</Link>
           <CreateCampaignForm account={account} />
           <section className="flex flex-col gap-3">
             <h2 className="font-medium">Your campaigns</h2>

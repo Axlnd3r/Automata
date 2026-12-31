@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 
 const ENCRYPTED = [
   "Each promoter's rate per signup",
@@ -25,8 +26,8 @@ export function PrivacyDetails() {
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button type="button" className="link" aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
-        Privacy details
+      <button type="button" aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
+        Explore privacy<span className="sr-only"> details</span>
       </button>
       <dialog ref={ref} aria-labelledby="privacy-title" className="privacy">
         <div className="flex justify-between items-center gap-3">
@@ -50,10 +51,16 @@ export function PrivacyDetails() {
             </section>
           ))}
         </div>
-        <p>
-          Automata uses Zama FHE to calculate commissions. The verifier can see mock signups before encrypting referral
-          counts. Use test tokens only.
-        </p>
+        <div className="grid gap-3">
+          <p>Verifiers see mock signups. Shielding amounts are public. Use test tokens only.</p>
+          <p>
+            In campaign #4, choose a rate and enter an address under “Try to read an encrypted value”. Select “Ask the
+            ACL contract” to check its permissions without signing.
+          </p>
+          <Link href="/public/4" className="link justify-self-start" onClick={() => ref.current?.close()}>
+            Check access in campaign #4
+          </Link>
+        </div>
       </dialog>
     </>
   );

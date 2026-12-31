@@ -82,6 +82,8 @@ try {
     assert.deepEqual(size, [width, height]);
     assert(await reachable(slider));
     for (const name of routes) assert(await reachable(link(name)), name);
+    for (const name of ['Try demo', 'Create campaign', 'Why Automata?']) assert(await reachable(link(name)), name);
+    assert(await reachable(page.getByRole('button', { name: /Explore privacy/ })));
     pass('single-screen home and reachable controls at ' + width + 'x' + height);
   }
   for (const [key, expected] of [
@@ -108,6 +110,7 @@ try {
   await privacy.click();
   await dialog.getByRole('heading', { name: 'Encrypted' }).waitFor();
   await dialog.getByRole('heading', { name: 'Public' }).waitFor();
+  assert.equal(await link('Check access in campaign #4').getAttribute('href'), '/public/4');
   await page.keyboard.press('Escape');
   assert.equal(await privacy.evaluate((el) => el === document.activeElement), true);
   await privacy.click();
@@ -149,6 +152,69 @@ try {
     pass(name + ' navigation and return to interactive home');
   }
 
+  const action = (name) => page.getByRole('button', { name, exact: true });
+  const heading = (name) => page.getByRole('heading', { name, exact: true }).waitFor();
+  const noOverflow = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await link('Try demo').click();
+  await heading('Trace a commission.');
+  await action('Verify saved receipts').click();
+  await heading('The saved receipts match');
+  assert.deepEqual(await page.locator('.tour-stats dd').allTextContents(), ['6', '60', '12']);
+  assert.match(await link('View claim on BscScan').getAttribute('href'), /0x0ba4c155.*8e68a51$/);
+  await noOverflow();
+  pass('saved claim verification and source receipt without a wallet or RPC');
+  await action('Test altered copy').click();
+  await heading('Altered copy rejected');
+  assert.equal(await link('Open campaign #4').getAttribute('href'), '/public/4');
+  await page.getByText(/whether any tokens moved/).waitFor();
+  await noOverflow();
+  await action('Start over').click();
+  await heading('Start with the public record');
+  assert.equal(await page.getByText('Altered copy rejected').count(), 0);
+  pass('altered debit rejection, limits and restart');
+
+  await link('Try it with two wallets').click();
+  const guide = [
+    'Create a campaign',
+    'Add a promoter',
+    'Fund the campaign',
+    'Register three times',
+    'Verify the signups',
+    'Claim and compare',
+  ];
+  for (const [i, label] of guide.entries()) {
+    if (i) await action('Next step').click();
+    await heading(label);
+    const promoter = i === 3 || i === 5;
+    const destination = link(promoter ? 'Open Promoter' : 'Open Organizer');
+    assert.equal(await destination.getAttribute('href'), promoter ? '/promoter' : '/organizer');
+    assert.equal(await destination.getAttribute('target'), '_blank');
+    await noOverflow();
+  }
+  await action('Start over').click();
+  await action('Verify the signups').click();
+  await action('Back').click();
+  await heading('Register three times');
+  pass('six self-guided wallet steps, correct roles, back, direct selection and restart');
+
+  await link('Why Automata?').click();
+  await heading('What would winning fund?');
+  await heading('Before real funds');
+  assert.equal(await page.locator('.vision-plan li').count(), 3);
+  await noOverflow();
+  assert.equal(await link('Try the demo without a wallet').getAttribute('href'), '/demo');
+  await link('Automata').click();
+  await link('Why Automata?').click();
+  await heading('What would winning fund?');
+  await link('Automata').click();
+  await link('Create campaign').click();
+  await heading('Organizer');
+  assert.equal(await link('Follow the two-wallet guide').getAttribute('href'), '/demo/practice');
+  await link('Automata').click();
+  await slider.waitFor();
+  pass('home, campaign onboarding, project vision, pilot and launch criteria');
+
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
@@ -167,7 +233,7 @@ try {
 
   await link('Organizer').click();
   await page.getByRole('button', { name: 'Connect wallet' }).click();
-  await page.getByRole('alert').waitFor();
+  await page.getByRole('banner').getByRole('alert').filter({ hasText: 'Install or unlock a browser wallet' }).waitFor();
   assert(await reachable(link('Public view')), 'Wallet error must leave mobile navigation usable');
   assert.deepEqual(errors, []);
   pass('missing wallet keeps public navigation accessible and no page errors');
