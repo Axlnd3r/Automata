@@ -1,30 +1,54 @@
 "use client";
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEncrypt } from "@zama-fhe/react-sdk";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { encodeFunctionData, isHash, keccak256 } from "viem";
 import type { Reservation } from "@/lib/batchStore";
 import { useReadContract, useWriteContract } from "wagmi";
 import { ActionStatus } from "@/components/ActionStatus";
 import { MAX_BATCH_IDS, planBatch } from "@/lib/aggregate";
+import { ApiError } from "@/lib/api";
 import { commissionVaultAbi, SUPPORTED_CHAIN_ID, VAULT } from "@/lib/contracts";
 import { describeError } from "@/lib/errors";
 import { shortHex } from "@/lib/format";
 import type { Registration } from "@/lib/registrations";
+import { usePrivateView } from "@/lib/usePrivateView";
 import { useTxAction } from "@/lib/useTxAction";
 import { useVerifierApi } from "@/lib/useVerifierApi";
 import { BatchRecovery } from "./BatchRecovery";
+import { PendingSignups } from "./PendingSignups";
 import type { TabProps } from "./CampaignManager";
 
 export function VerifierTab(props: TabProps) {
-  return <VerifierSession key={`${props.id}:${props.account}`} {...props} />;
+  const { account, key, begin } = usePrivateView(props.id.toString(), props.campaign.verifier);
+  if (account !== props.account) return null;
+  if (props.campaign.verifier !== account) {
+    return <p className="text-sm text-muted">Only the verifier ({shortHex(props.campaign.verifier)}) can record referrals.</p>;
+  }
+  return <VerifierSession key={key} {...props} begin={begin} />;
 }
 
-function VerifierSession({ id, campaign, promoters, account, now }: TabProps) {
+type SessionProps = TabProps & { begin: () => AbortSignal };
+
+function VerifierSession(props: SessionProps) {
+  // Refresh the shared campaign reads after a receipt, but keep plaintext mutation inputs local.
+  const action = useTxAction();
+  const [client] = useState(() => new QueryClient());
+  useLayoutEffect(() => () => client.clear(), [client]);
+  return (
+    <QueryClientProvider client={client}>
+      <VerifierForm {...props} action={action} />
+    </QueryClientProvider>
+  );
+}
+
+function VerifierForm({ id, campaign, promoters, account, now, begin, action }: SessionProps & {
+  action: ReturnType<typeof useTxAction>;
+}) {
   const api = useVerifierApi(id, account);
   const encrypt = useEncrypt();
   const { mutateAsync: writeContract } = useWriteContract();
-  const action = useTxAction();
   const maxPerEpoch = useReadContract({
     address: VAULT,
     abi: commissionVaultAbi,
@@ -39,20 +63,22 @@ function VerifierSession({ id, campaign, promoters, account, now }: TabProps) {
   const [sending, setSending] = useState(false);
   const [submittedEpoch, setSubmittedEpoch] = useState<number>();
 
-  if (campaign.verifier !== account) {
-    return (
-      <p className="text-sm text-muted">Only the verifier ({shortHex(campaign.verifier)}) can record referrals.</p>
-    );
+  function clearSheet() {
+    setRegistrations(undefined);
+    setSelected(new Set());
+    setReservation(undefined);
+    setTxHash("");
   }
 
-  async function call(label: string, task: () => Promise<Registration[]>): Promise<boolean> {
+  async function call(label: string, task: (signal: AbortSignal) => Promise<Registration[]>): Promise<boolean> {
     setBusy(label);
     setError(undefined);
     try {
-      setRegistrations(await task());
+      setRegistrations(await task(begin()));
       setSelected(new Set());
       return true;
     } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) clearSheet();
       setError(describeError(e, `${label} failed.`));
       return false;
     } finally {
@@ -72,8 +98,8 @@ function VerifierSession({ id, campaign, promoters, account, now }: TabProps) {
   const storageKey = (n: number) => [SUPPORTED_CHAIN_ID, VAULT, account, id, n, "batchTx"].join(":");
 
   async function load() {
-    await call("Loading", async () => {
-      const sheet = await api.list();
+    await call("Loading", async (signal) => {
+      const sheet = await api.list(signal);
       setReservation(sheet.reservation);
       setTxHash("");
       if (sheet.reservation) {
@@ -92,7 +118,7 @@ function VerifierSession({ id, campaign, promoters, account, now }: TabProps) {
       setError("Enter the original batch transaction hash from your wallet.");
       return;
     }
-    const done = await call("Checking receipt", () => api.markBatched(batch.ids, batch.epoch, hash));
+    const done = await call("Checking receipt", (signal) => api.markBatched(signal, batch.ids, batch.epoch, hash));
     if (done) {
       setReservation(undefined);
       setTxHash("");
@@ -111,6 +137,7 @@ function VerifierSession({ id, campaign, promoters, account, now }: TabProps) {
       setError("The reserved registrations no longer match the roster. Reload before retrying.");
       return;
     }
+    const signal = begin();
     setSending(true);
     setError(undefined);
     setSubmittedEpoch(epoch);
@@ -124,6 +151,7 @@ function VerifierSession({ id, campaign, promoters, account, now }: TabProps) {
             contractAddress: VAULT,
             userAddress: account,
           });
+          signal.throwIfAborted();
           const batch = {
             address: VAULT,
             abi: commissionVaultAbi,
@@ -135,10 +163,12 @@ function VerifierSession({ id, campaign, promoters, account, now }: TabProps) {
           steps.awaitingSignature();
           const digest = keccak256(encodeFunctionData(batch));
           try {
-            saved = await api.reserve(ids, epoch, digest, reservation?.calls.at(-1));
+            saved = await api.reserve(signal, ids, epoch, digest, reservation?.calls.at(-1));
+            signal.throwIfAborted();
             setReservation(saved);
           } catch (error) {
-            setRegistrations(undefined);
+            clearSheet();
+            setError(describeError(error, "Reload registrations before reserving this batch again."));
             throw error;
           }
           const hash = await writeContract(batch);
@@ -152,7 +182,7 @@ function VerifierSession({ id, campaign, promoters, account, now }: TabProps) {
         },
         { log: { kind: "recordBatch", campaignId: id } },
       );
-      if (receipt && saved) {
+      if (receipt && saved && !signal.aborted) {
         setTxHash(receipt.transactionHash);
         await finalize(saved, receipt.transactionHash);
       }
@@ -191,42 +221,13 @@ function VerifierSession({ id, campaign, promoters, account, now }: TabProps) {
 
       {registrations && (
         <>
-          <section className="card flex flex-col gap-2">
-            <h2 className="font-medium">1. Verify signups ({pending.length} pending)</h2>
-            {pending.length === 0 ? (
-              <p className="text-sm text-muted">Nothing waiting for verification.</p>
-            ) : (
-              <ul className="flex flex-col gap-1 text-sm">
-                {pending.map((r) => (
-                  <li key={r.id}>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={selected.has(r.id)}
-                        onChange={(e) => {
-                          const next = new Set(selected);
-                          if (e.target.checked) next.add(r.id);
-                          else next.delete(r.id);
-                          setSelected(next);
-                        }}
-                      />
-                      <span>{r.displayName}</span>
-                      <span className="font-mono text-xs text-muted">via {shortHex(r.promoter)}</span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button
-              type="button"
-              className="btn w-fit"
-              disabled={selected.size === 0 || selected.size > MAX_BATCH_IDS || locked || !!reservation}
-              onClick={() => void call("Verifying", () => api.verify([...selected]))}
-            >
-              Verify selected ({selected.size}
-              {selected.size > MAX_BATCH_IDS && " · maximum 1000"})
-            </button>
-          </section>
+          <PendingSignups
+            pending={pending}
+            selected={selected}
+            setSelected={setSelected}
+            locked={locked || !!reservation}
+            onVerify={() => void call("Verifying", (signal) => api.verify(signal, [...selected]))}
+          />
 
           <section className="card flex flex-col gap-2">
             <h2 className="font-medium">2. Send batch for epoch {epoch}</h2>

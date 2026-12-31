@@ -17,6 +17,7 @@ const entry = `
   import { PromoterCampaign } from "./app/promoter/[id]/PromoterCampaign";
   import { PublicCampaign } from "./app/public/[id]/PublicCampaign";
   import { EncryptedValue } from "./components/EncryptedValue";
+  import { VerifierTab } from "./app/organizer/[id]/VerifierTab";
   const root = createRoot(document.body);
   const config = {};
   const mount = QueryClient.prototype.mount;
@@ -38,11 +39,16 @@ const entry = `
     flushSync(() => root.render(
       <QueryClientProvider client={window.client} key={window.run}>
         <ZamaProvider config={config}><Activity mode={hidden ? "hidden" : "visible"}>
+          {window.test.verifier ? (
+            <VerifierTab id={BigInt(window.test.id)} account={window.test.address}
+              campaign={{lastEpoch:0n,verifier:window.a}} promoters={[window.a]} />
+          ) : <>
           <section id="promoter"><PromoterCampaign /></section>
           <section id="access"><PublicCampaign /></section>
           <section id="single">
             <EncryptedValue label="Test row" handle={handle} contractAddress={contract} format={String} />
           </section>
+          </>}
         </Activity></ZamaProvider>
       </QueryClientProvider>
     ));
@@ -65,7 +71,8 @@ const mocks = {
   '@/components/ActivityList': 'export const ActivityList=()=>null, useActivity=()=>({})',
   '@/components/CampaignSummary': 'export const CampaignSummary=()=>null',
   '@/lib/contracts': `
-    export const commissionVaultAbi=[], confidentialTokenAbi=[], TOKEN="0x"+"3".repeat(40), VAULT="0x"+"4".repeat(40),
+    export {commissionVaultAbi} from "./lib/abi/CommissionVault";
+    export const confidentialTokenAbi=[], TOKEN="0x"+"3".repeat(40), VAULT="0x"+"4".repeat(40),
       SUPPORTED_CHAIN_ID=97, txUrl=()=>"/tx";
   `,
   '@/lib/campaign': `
@@ -79,6 +86,10 @@ const mocks = {
     export class UnshieldAlreadyFinalizedError extends Error {}
     export class NotEntitledError extends Error {}
     export class ZamaSDK {
+      async encrypt() {
+        await window.block("encrypt");
+        return {encryptedValues:["0x"+"1".repeat(64)],inputProof:"0x1234"};
+      }
       signer={walletAccount:{getSnapshot:()=>window.wallet}};
       onWalletAccountChange(listener) {
         window.listeners ??= new Set();
@@ -105,7 +116,12 @@ const mocks = {
   `,
   wagmi: `
     export const useConnection=()=>({...window.test,status:window.test.address?"connected":"disconnected"});
-    export const useReadContract=()=>({});
+    export const useReadContract=({functionName})=>functionName==="MAX_REFERRALS_PER_EPOCH"?{data:500}:{};
+    export const useSignMessage=()=>({mutateAsync:async({message})=>{
+      window.test.signatures.push(message);
+      await window.block("sign");
+      return "0x"+"1".repeat(130);
+    }});
     export const usePublicClient=()=>({
       getBlockNumber:async()=>100n,
       waitForTransactionReceipt:async({hash})=>{
@@ -140,6 +156,7 @@ const { outputFiles } = await build({
     {
       name: 'offline-wallet',
       setup(b) {
+        b.onResolve({ filter: /^\.\/contracts$/ }, () => ({ path: '@/lib/contracts', namespace: 'mock' }));
         b.onResolve({ filter: /.*/ }, ({ path }) =>
           Object.hasOwn(mocks, path) ? { path, namespace: 'mock' } : undefined,
         );
@@ -165,6 +182,7 @@ export async function runWalletChecks(checks) {
     let count = 0;
     p.on('pageerror', (e) => failures.push(e.message));
     await p.addScriptTag({ content: outputFiles[0].text });
+    assert.deepEqual(failures, [], "The offline application must initialize before starting a session.");
     const test = (name, ok) => {
       count++;
       if (!ok) failures.push(name);

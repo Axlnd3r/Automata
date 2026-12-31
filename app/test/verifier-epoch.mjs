@@ -24,16 +24,24 @@ const test = `
 `;
 const mocks = {
   '@zama-fhe/react-sdk': "export const useEncrypt=()=>({mutateAsync:async()=>({encryptedValues:[],inputProof:'0x'})})",
-  wagmi:
-    "export const useReadContract=()=>({data:500});export const useWriteContract=()=>({mutateAsync:async({args})=>{if(!window.reserved)throw new Error('Not reserved');window.calls=(window.calls||0)+1;window.sent=args[1];return '0x'+String(window.sent).padStart(64,'0')}})",
+  wagmi: `
+    export const useConnection=()=>({address:'0x0000000000000000000000000000000000000001',chainId:97,status:'connected'});
+    export const useReadContract=()=>({data:500});
+    export const useWriteContract=()=>({mutateAsync:async({args})=>{
+      if(!window.reserved)throw new Error('Not reserved');
+      window.calls=(window.calls||0)+1;
+      window.sent=args[1];
+      return '0x'+String(window.sent).padStart(64,'0');
+    }});
+  `,
   '@/lib/contracts':
     "export {commissionVaultAbi} from './lib/abi/CommissionVault';export const VAULT='0x00',SUPPORTED_CHAIN_ID=97,txUrl=()=>'/tx'",
   '@/lib/useVerifierApi': `
    const row={id:"signup",promoter:"0x0000000000000000000000000000000000000001",createdAt:1};
    export const useVerifierApi=()=>({
     list:async()=>({registrations:[{...row,id:window.reserved?.ids[0]??String(window.sent??0),status:"verified"}],reservation:window.reserved}),
-    reserve:async(ids,epoch,call)=>window.reserved={ids,epoch,calls:[call]},
-    markBatched:async(ids,epoch,hash)=>{
+    reserve:async(signal,ids,epoch,call)=>window.reserved={ids,epoch,calls:[call]},
+    markBatched:async(signal,ids,epoch,hash)=>{
       if(window.interrupt)throw new Error('Storage interrupted');
       if(hash!=='0x'+String(epoch).padStart(64,'0'))throw new Error('Wrong receipt');
       window.reserved=undefined;

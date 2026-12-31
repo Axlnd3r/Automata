@@ -48,6 +48,10 @@ export function verifierMessage(
   ].join("\n");
 }
 
+export function isVerifierNonce(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{32}$/.test(value);
+}
+
 /** Validates the shape of untrusted auth fields from a request. */
 export function parseVerifierAuth(raw: {
   address: unknown;
@@ -56,7 +60,7 @@ export function parseVerifierAuth(raw: {
 }): VerifierAuth | undefined {
   const { address, nonce, signature } = raw;
   if (typeof address !== "string" || !isAddress(address)) return undefined;
-  if (typeof nonce !== "string" || !/^[0-9a-f]{32}$/.test(nonce)) return undefined;
+  if (!isVerifierNonce(nonce)) return undefined;
   if (typeof signature !== "string" || !isHex(signature)) return undefined;
   return { address: getAddress(address), nonce, signature };
 }
