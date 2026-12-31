@@ -23,6 +23,11 @@
     "viem": "2.58.13",
     "wagmi": "3.7.12"
   },
+  "overrides": {
+    "viem": {
+      "ws": "8.23.4"
+    }
+  },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "22.20.8",

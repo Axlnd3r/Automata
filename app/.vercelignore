@@ -1,0 +1,10 @@
+.env*
+.next
+node_modules
+test
+src/**/*.test.ts
+src/**/*.test-helper.ts
+*.tsbuildinfo
+next-env.d.ts
+AGENTS.md
+eslint.config.mjs
