@@ -1,13 +1,16 @@
 // Linux/macOS only. A private Unix socket keeps the test separate from every running database.
 import { strict as assert } from 'node:assert';
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, rmdir } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildSync } from 'esbuild';
+import { checkLocalRedis } from './verifier-api.mjs';
 
 const { outputFiles } = buildSync({
   entryPoints: ['app/src/lib/batchStore.ts'],
@@ -42,6 +45,43 @@ const store = {
   hgetall: (key) => redis(['HGETALL', key]),
   eval: (script, [key], [changes]) => redis(['EVAL', script, '1', key], changes),
 };
+
+// Match the REST client's pipeline format and raw RESP2 field/value pairs.
+async function checkRestAdapter() {
+  const token = randomUUID();
+  const adapter = createServer(async (req, res) => {
+    if (req.method !== 'POST' || req.headers.authorization !== 'Bearer ' + token) {
+      res.writeHead(403).end();
+      return;
+    }
+    try {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      const pipeline = req.url === '/pipeline';
+      const commands = pipeline ? JSON.parse(body) : [JSON.parse(body)];
+      const results = [];
+      for (const command of commands) {
+        const key = command[command[0] === 'eval' ? 3 : 1];
+        assert.match(key, /^automata:test:[a-f0-9-]+:/);
+        results.push({ result: await redis(['-2', ...command.map(String)]) });
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(pipeline ? results : results[0]));
+    } catch (error) {
+      process.stderr.write('Local REST adapter failed: ' + error.message + '\n');
+      res.writeHead(500).end(JSON.stringify({ error: 'Check the local Redis test adapter.' }));
+    }
+  });
+  adapter.listen(0, '127.0.0.1');
+  await once(adapter, 'listening');
+  try {
+    const before = await redis(['DBSIZE']);
+    await checkLocalRedis('http://127.0.0.1:' + adapter.address().port, token);
+    assert.equal(await redis(['DBSIZE']), before);
+  } finally {
+    adapter.close();
+  }
+}
 const digest = '0x' + '1'.repeat(64);
 const tx = '0x' + '2'.repeat(64);
 try {
@@ -102,6 +142,7 @@ try {
       n + ' rows · one reservation, write interrupted, concurrent confirmations and retry identical, reuse blocked',
     );
   }
+  await checkRestAdapter();
 } finally {
   if (server.exitCode === null && server.pid) {
     const done = once(server, 'exit');
