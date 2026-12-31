@@ -4,6 +4,8 @@ For the **Zama · Confidential Onchain Finance** track of the [BNB Privacy Hacka
 
 ## Project description
 
+See [Why Automata?](JUDGES.md) for the short judging pitch, a wallet-free walkthrough and the proposed first 90 days after an award.
+
 Automata pays event promoters for verified signups on BNB Smart Chain. Public transfers can reveal individual earnings and negotiated rates. With Zama FHEVM, the vault computes a commission and checks a shared budget while both stay encrypted. Each promoter can reveal their own results. The organizer can grant an auditor access to campaign totals.
 
 Our [BSC testnet run](../EVIDENCE.md#campaign-4) used three promoters and five mock registrations. One encrypted batch included every promoter, even the one with zero referrals. A claimed 6 cUSDCMock. The aggregate auditor checked 20 funded, 6 paid and 14 remaining. When B tried to decrypt A’s rate, the network refused.
@@ -14,6 +16,7 @@ Our [BSC testnet run](../EVIDENCE.md#campaign-4) used three promoters and five m
 
 | Material               | Location                                                                                   | Notes                                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Judge brief            | `reports/terminal-ui/Automata-brief.pdf`                                                   | One page with the public inspector, claim receipt, code and proposed pilot. The speaking notes are in [JUDGES.md](JUDGES.md).             |
 | English video          | `reports/T10/Automata.mp4`                                                                 | 3 minutes, 1920 × 1080, 24 fps, synthetic English narration and burned-in captions                                                        |
 | Narration and captions | [Pitch](PITCH.md) · [SRT](Automata.en.srt)                                                 | The video uses edited Chrome captures and explanatory graphics.                                                                           |
 | X thread               | [Seven posts](X-THREAD.md)                                                                 | Draft only                                                                                                                                |

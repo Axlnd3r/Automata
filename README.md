@@ -6,11 +6,11 @@ Built for the Zama track ("Confidential Onchain Finance") of the BNB Privacy Hac
 
 **Amounts are encrypted. Addresses and timing are public.**
 
-[Open the live demo](https://automata-one-blue.vercel.app) or [view campaign 5](https://automata-one-blue.vercel.app/public/5) without a wallet.
+[Open the live app](https://automata-one-blue.vercel.app), [inspect campaign 4](https://automata-one-blue.vercel.app/public/4) without a wallet, or read [the case for Automata and the proposed pilot](docs/submission/JUDGES.md).
 
 ## The problem
 
-On BSC every stablecoin payout can be read by anyone. An event organizer who pays promoters per result publishes each promoter's rate, each promoter's performance and the whole marketing budget. Every promoter publishes their income. It is like pinning every payslip to a public notice board.
+An ordinary public token transfer exposes a promoter’s payout. Someone who knows the signup count can infer the negotiated rate. Organizers still need to account for spending, and promoters need to check their pay without giving competitors access to their terms.
 
 ## The solution
 
@@ -29,7 +29,7 @@ Automata is a commission vault. The organizer funds a campaign and registers pro
 
 No `if`, `require` or `revert` depends on an encrypted value. Reverts check only public conditions: caller, deadlines, epoch and array lengths.
 
-Why FHE and not zero-knowledge proofs: the budget is shared state that many promoters draw from. With ZK, someone would have to know every rate, count and the budget to produce the proofs. With FHE, nobody needs to see them for the contract to compute the payout.
+Each claim changes the budget available for the next promoter. FHE lets the contract compute the payout and update this shared state without revealing the underlying numbers to the public.
 
 ## What is encrypted, what is public
 
@@ -43,7 +43,9 @@ See [PRIVACY.md](PRIVACY.md) for the full model, the known leaks and the trust a
 
 ## Try it
 
-Open **Public view** to browse campaigns without a wallet. **Privacy details** explains what each address can see. Drag the eye and hand on the home page or focus it and use the arrow keys. Press Enter or double-click to reset it. Browsers without WebGL 2 show a static rendering.
+On the guided build, select **Try demo** (`/demo`), **Verify saved receipts** and **Test altered copy**. The browser checks the saved records of campaign 4 and rejects a deliberately incorrect debit in a local copy. **Explore privacy** explains what each role can see. **Why Automata?** (`/vision`) covers the evidence and proposed next steps. Drag the home emblem or use the arrow keys. Press Enter or double-click to reset it.
+
+For a new test campaign, open **Try it with two wallets** (`/demo/practice`) and keep the guide open while you switch accounts. For the deployed inspector, go directly to [campaign 4](https://automata-one-blue.vercel.app/public/4) and choose **Inspect claims**.
 
 You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BNB Chain's faucet guide](https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/) for funding options. You can mint test USDCMock from the app.
 
@@ -140,7 +142,11 @@ After deployment, copy `CommissionVaultModule#CommissionVault` from `ignition/de
 - **Confidentiality design.** Encrypted arithmetic on shared state (rate × signups against a budget many people draw from), encrypted conditional payment with `FHE.select`, constant-shape batches, per-role ACL grants, and an honest public list of what still leaks.
 - **Functionality on BSC testnet.** The contract inherits `ZamaBscConfig`. The app uses the SDK `bscTestnet` preset and real cUSDCMock. See [transaction receipts and browser checks](docs/EVIDENCE.md).
 - **UX.** Every action shows its state (encrypting, waiting for signature, pending transaction, waiting for decryption, done, error) with a BscScan link. Values are revealed only on click, with short-lived permits scoped to the vault and token.
-- **Mainnet readiness.** The same contract runs on BSC mainnet (chain 56 is in `ZamaBscConfig`) by changing the token address once an official ERC-7984 wrapper is listed there. No owner, no pause, no upgrade path, no admin route to funds.
+- **Deployment limits.** Automata uses test tokens on BSC testnet. Before considering real funds, we need a reconciled pilot, independent review and remediation, plus verified token and SDK support for the deployment network.
+
+## What would winning fund?
+
+The vault computes on the counts it receives. It cannot establish that every registration was genuine. Our [proposed 90-day plan](docs/submission/JUDGES.md) starts with signed ticketing records and a testnet pilot with one organizer and three promoters. We would compare every signup and claim with an independent ledger, target zero missing or duplicate credits, and publish the discrepancies, costs and time to claim.
 
 ## Prior work
 

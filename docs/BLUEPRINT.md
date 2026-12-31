@@ -308,6 +308,9 @@ Skrip E2E `scripts/e2e-testnet.ts` memakai `@zama-fhe/sdk` dengan viem di Node, 
 | Rute                             | Isi                                                                                                                |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `/`                              | Satu kalimat produk, daftar singkat apa yang terenkripsi dan apa yang publik, tombol ke dasbor dan Tampilan publik |
+| `/demo`                          | Guided campaign 4 receipt check and altered-copy test. No wallet or live RPC required.                             |
+| `/demo/practice`                 | Six manual steps for a new two-wallet test campaign.                                                               |
+| `/vision`                        | Disclosed testnet results, proposed pilot, launch conditions and longer-term use cases.                            |
 | `/organizer`                     | Daftar kampanye milik akun ini dan form buat kampanye                                                              |
 | `/organizer/[id]`                | Tab Promoters, Funding, Verifier, Auditor, Activity                                                                |
 | `/promoter` dan `/promoter/[id]` | Link referral, buka nilai, klaim                                                                                   |
@@ -347,7 +350,7 @@ Pesan hasil klaim dibandingkan dari `paidTo` sebelum dan sesudah:
 
 - Inter untuk teks, JetBrains Mono untuk label, alamat dan handle. Kedua font disajikan lokal. Handle disingkat `0x1a2b…9f0e`.
 - Teks `#e4dfda` di atas kanvas `#12130f`. Pantulan merah muda hanya pada logo 3D. Kontras minimal WCAG AA.
-- Beranda memuat logo WebGL 2 yang bisa diputar, jam lokal, tautan peran dan tombol Privacy details untuk membuka daftar data terenkripsi dan publik. Tampilkan WebP saat WebGL tidak tersedia (D-038).
+- Beranda memuat logo WebGL 2 yang bisa diputar, jam lokal, tautan peran dan tombol Explore privacy untuk membuka daftar data terenkripsi dan publik. Tampilkan WebP saat WebGL tidak tersedia (D-038).
 - Nilai terenkripsi tampil sebagai ikon gembok, label "Encrypted", dan tombol "Reveal".
 - Mobile-first. Satu kolom di layar kecil.
 - Kalimat tetap di beranda dan Tampilan publik: "Amounts are encrypted. Addresses and timing are public."
