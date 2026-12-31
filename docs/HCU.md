@@ -93,3 +93,15 @@ Sembilan receipt sukses di chain 97 pada 17 Desember 2026. Perhitungan memakai m
 - `recordBatch` memakai 726.000 HCU global dan kedalaman 242.000 untuk tiga promotor, termasuk satu dengan nol referral.
 - Kampanye #4 memakai **5.042.500 gas (0,00050425 tBNB)** pada harga efektif 0,1 gwei. Transfer 0,0000988174 tBNB ke A adalah perpindahan saldo antardompet proyek. Bahkan dengan menghitung seluruh transfer tersebut di atas biaya gas, jumlahnya 0,0006030674 tBNB, di bawah batas 0,002 tBNB untuk T10.
 - Total 33 transaksi termasuk deploy mencapai **27.351.971 gas (0,0027351971 tBNB)**.
+
+## Kampanye #5 dengan Upstash, 31 Desember 2026
+
+Tiga [receipt kampanye #5](EVIDENCE.md#campaign-5) menggunakan 1.905.961 gas atau 0,0001905961 tBNB. Estimasi HCU menggunakan log executor dan fungsi `computeReceiptHCU` dari plugin Hardhat terpasang.
+
+| Transaksi      | Gas terukur | Log executor | HCU global | Kedalaman HCU |
+| -------------- | ----------: | -----------: | ---------: | ------------: |
+| createCampaign |     336.351 |            3 |         96 |            32 |
+| addPromoters   |   1.023.521 |            8 |    300.128 |       150.000 |
+| recordBatch    |     546.089 |            6 |    484.000 |       242.000 |
+
+Batch epoch 1 mencakup dua promotor. Dua operasi `FheMin` dan dua `FheAdd` terdeteksi di receipt. Tidak ada pendanaan atau klaim pada pengujian ini.

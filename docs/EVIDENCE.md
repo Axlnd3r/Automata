@@ -251,3 +251,20 @@ The [signed verifier scenario](submission/VERIFIER.md#testing-the-upstash-client
 - Vitest passed 111 tests. Typecheck, lint and the production build passed with 19 generated pages. The local Redis tests still passed with five and 1,000 registrations.
 
 The signed registration test used a temporary verifier and simulated BSC responses. The Chrome check used public chain reads. No project wallet submitted a new batch, and no on-chain transaction was sent.
+
+## Campaign #5
+
+On 31 December 2026, the [live verifier test](submission/VERIFIER.md#campaign-5-on-bsc-testnet) used the local Next.js production build, hosted Upstash Redis in Singapore, the deployed vault on chain 97 and the hosted Zama testnet relayer. Chrome used an injected EIP-1193 provider with the existing organizer and promoter A and B signers from the project keystore. The organizer also acted as verifier.
+
+| Transaction    |     Block |  Gas used | Hash                                                                                                                                                                    |
+| -------------- | --------: | --------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| createCampaign | 151630545 |   336,351 | [0x85c9ff38ead30832be65075257acf8e6651e49ba393a9804c2f3ea83e051e1a8](https://testnet.bscscan.com/tx/0x85c9ff38ead30832be65075257acf8e6651e49ba393a9804c2f3ea83e051e1a8) |
+| addPromoters   | 151630621 | 1,023,521 | [0xe3ab2cfbabe3a852a093fa587c3e2065c81923d6f500d9bf65ecbee5bc5e1cfc](https://testnet.bscscan.com/tx/0xe3ab2cfbabe3a852a093fa587c3e2065c81923d6f500d9bf65ecbee5bc5e1cfc) |
+| recordBatch    | 151630689 |   546,089 | [0x6ca34764ed8b4dbdcaf7f4940b90d8b9b6b1964d117a811bbefc642ed35e1ffb](https://testnet.bscscan.com/tx/0x6ca34764ed8b4dbdcaf7f4940b90d8b9b6b1964d117a811bbefc642ed35e1ffb) |
+
+The three successful transactions cost **0.0001905961 tBNB** in total. No tokens were moved. The campaign has no funding or claims.
+
+- Five synthetic signups returned HTTP 201. The unsigned list and reuse of a signed list request returned HTTP 401. The browser verified the five signups and encrypted two counts in one input for the vault.
+- The server reserved the ordered selection before submission. The vault emitted `BatchRecorded(5, 1)`. The Redis epoch marker matched the transaction hash and calldata digest `0xa51923569baccae425faacb0486674867ad546f8fee275562bbd143fa19d3ab6`. All five records were batched in epoch 1. The UI disabled another send. Reconfirming the original receipt returned the same records, with three entries in the public activity log.
+- The synthetic test deliberately checked 3 pending referrals for A and 2 for B. Chrome switched A → B → A. Each view was locked until Reveal. All three values matched after separate one-day permits scoped to the vault and token. Two initial decryption POSTs returned HTTP 400. Both retries returned 202 followed by 200. The cause of those two responses was not classified.
+- At block 151630718 the ACL allowed each pending handle to its own promoter, the organizer and the vault. The other promoter had no permission. These are eight ACL reads. No wallet extension was tested.

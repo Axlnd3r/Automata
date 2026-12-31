@@ -60,4 +60,18 @@ For a hosted run, use a dedicated Upstash test database. Set `UPSTASH_REDIS_REST
 node --env-file=app/.env app/test/verifier-api.mjs --hosted
 ```
 
-The hosted command exits before the first write if the endpoint or token is missing. It never falls back to in-memory storage. The [test middleware](../../app/test/verifier-upstash.mjs) prefixes every key, including Lua and rate-limit keys, with a fresh `automata:test:<uuid>:` value. It prints that prefix, deletes only keys used by the run and verifies their removal. If the process is killed or connectivity is lost, check that exact prefix for leftover test data. A successful run validates storage with signed API calls. A browser run with an actual verifier wallet, hosted storage and a new BSC batch remains a separate check.
+The hosted command exits before the first write if the endpoint or token is missing. It never falls back to in-memory storage. The [test middleware](../../app/test/verifier-upstash.mjs) prefixes every key, including Lua and rate-limit keys, with a fresh `automata:test:<uuid>:` value. It prints that prefix, deletes only keys used by the run and verifies their removal. If the process is killed or connectivity is lost, check that exact prefix for leftover test data. A successful run validates storage with signed API calls.
+
+## Campaign 5 on BSC testnet
+
+The [live browser runner](../../app/test/verifier-live.mjs) created [campaign 5](../EVIDENCE.md#campaign-5) with the organizer and two project promoters. It uses the actual app, hosted Redis and Zama relayer. A local test wallet signs in Node and emits account changes in Chrome. It never sends a private key to the page. The test retains five synthetic signups, the epoch marker and public activity in the project database.
+
+The following command is the record of the live run. **It can submit transactions and spend testnet gas.** For ordinary regression testing use the isolated commands above. The live test is pinned to campaign 5. A fresh checkout without its transaction journal stops if campaign 5 already exists.
+
+```sh
+npx hardhat run --network bscTestnet --no-compile app/test/verifier-live.mjs
+```
+
+Use the production build for the documented deployment, server credentials in `app/.env`, public deployment variables in `app/.env.local`, the browser tools above and the dedicated project signers in the Hardhat keystore. Enter the password only at the local Hardhat prompt.
+
+The [signing checks](../../app/test/verifier-live-provider.mjs) restrict the transaction sequence to campaign creation, adding the documented A and B addresses and recording epoch 1. The [chain checks](../../app/test/verifier-live-chain.mjs) verify the runtime, token, caller, gas cap of 0.0006 tBNB and receipts. The runner saves the hash before broadcast in `reports/hosted-batch/chain.json`. After an interruption, inspect the saved hashes first. A missing or reverted receipt stops the runner. Preserve the journal. Confirmed transactions are checked again and skipped. If a batch receipt exists while its reservation is still active, the runner uses the original hash to finish marking the records.
