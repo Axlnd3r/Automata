@@ -43,9 +43,11 @@ See [PRIVACY.md](PRIVACY.md) for the full model, the known leaks and the trust a
 
 ## Try it
 
+Start at **How it works** (`/demo/practice`). Select one of six drawings or use the illustrated buttons to practice a mock commission without a wallet. Under **Compare roles**, switch between the organizer, promoter, aggregate auditor and public views. **Try a budget shortfall** shows why a 6-token commission stays pending if the vault has only 4. **Print guide** puts all six steps on one page.
+
 On the guided build, select **Try demo** (`/demo`), **Verify saved receipts** and **Test altered copy**. The browser checks the saved records of campaign 4 and rejects a deliberately incorrect debit in a local copy. **Explore privacy** explains what each role can see. **Why Automata?** (`/vision`) covers the evidence and proposed next steps. Drag the home emblem or use the arrow keys. Press Enter or double-click to reset it.
 
-For a new test campaign, open **Try it with two wallets** (`/demo/practice`) and keep the guide open while you switch accounts. For the deployed inspector, go directly to [campaign 4](https://automata-one-blue.vercel.app/public/4) and choose **Inspect claims**.
+For a new test campaign, use **Open Organizer** or **Open Promoter**. The actual app opens in another tab. Keep the guide open while you switch accounts. For the deployed inspector, go directly to [campaign 4](https://automata-one-blue.vercel.app/public/4) and choose **Inspect claims**.
 
 You need a browser wallet on BSC testnet (chain ID 97) and tBNB for gas. See [BNB Chain's faucet guide](https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/) for funding options. You can mint test USDCMock from the app.
 

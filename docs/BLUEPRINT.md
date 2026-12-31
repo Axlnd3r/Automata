@@ -309,7 +309,7 @@ Skrip E2E `scripts/e2e-testnet.ts` memakai `@zama-fhe/sdk` dengan viem di Node, 
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `/`                              | Satu kalimat produk, daftar singkat apa yang terenkripsi dan apa yang publik, tombol ke dasbor dan Tampilan publik |
 | `/demo`                          | Guided campaign 4 receipt check and altered-copy test. No wallet or live RPC required.                             |
-| `/demo/practice`                 | Six manual steps for a new two-wallet test campaign.                                                               |
+| `/demo/practice`                 | Six illustrated steps, mock payout and role comparison, two-wallet instructions and print view.                    |
 | `/vision`                        | Disclosed testnet results, proposed pilot, launch conditions and longer-term use cases.                            |
 | `/organizer`                     | Daftar kampanye milik akun ini dan form buat kampanye                                                              |
 | `/organizer/[id]`                | Tab Promoters, Funding, Verifier, Auditor, Activity                                                                |

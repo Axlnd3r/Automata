@@ -18,6 +18,12 @@ The following is a proposed plan. Partner recruitment, budget and dates are open
 
 A signature identifies the issuer of a record. The pilot must still test whether the issuer reports genuine attendance and whether the verifier submits the right totals. These are open questions. A mainnet decision requires successful reconciliation, independent review and remediation, and supported token and SDK integrations on the target chain.
 
+## Show the workflow first
+
+Open **How it works** on the guided build. Use the six illustrations to explain how one event organizer pays a promoter for verified signups. Wallet A organizes and verifies. Wallet B shares the link and claims. The dashed buttons advance the example locally. **Open Organizer** and **Open Promoter** open the actual app in another tab.
+
+In **Compare roles**, start with the organizer. Three signups at 2 cUSDCMock each earn 6, leaving 14 of the 20 funded. Switch to the promoter, aggregate auditor and public views to show which numbers disappear. A single promoter’s pay can still be inferred from aggregate totals. Select **Try a budget shortfall** as organizer to see all three referrals remain pending. The example is illustrative. The separate testnet campaign below used three promoters.
+
 ## Show the evidence
 
 1. On the guided build, select **Try demo** and **Verify saved receipts**. The browser checks six saved campaign #4 receipts, 60 FHE operations and 12 final encrypted handles. It needs no wallet. The [existing public inspector](https://automata-one-blue.vercel.app/public/4) also provides the check under **Inspect claims**.
