@@ -214,4 +214,13 @@ Two initial HTTP 400 responses on the promoter page were followed by successful 
 
 The public page now tries decryption at most three times per click. A wallet change cancels the retry. An SDK `NotEntitledError` stops immediately. Other failures produce a separate error. Two of the four browser checks failed before the fix. All four passed afterward. The five retry unit tests went from four passing to five. Vitest passed 104 tests. Chrome passed the 42 wallet isolation and 25 claim outcome checks with simulated services. Lint, typecheck and the production build passed with 19 generated pages.
 
-On the updated build a fresh unprivileged account received an explicit ACL and SDK denial. This probe had no successful relayer reads. The full post-fix rerun with the two project accounts still requires a local keystore unlock. The successful promoter checks above belong to the earlier run. The final public-page decryption, subsequent switch and disconnect remain unverified on the updated build.
+On the updated build a fresh unprivileged account received an explicit ACL and SDK denial. This probe had no successful relayer reads. A first run with the project signers timed out after 16 network failures before the first permit. The next probe succeeded and the full run on revision `ddd3e2b` completed at 02:28 UTC with 23 passing checks, five one-day permits, four successful relayer reads and zero transactions.
+
+| Campaign 4 check   | Observed on the updated build                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Promoter A → B → A | A revealed the documented payout. B saw locked fields and revealed only their own rate. Returning to A required another click.                           |
+| Delayed response   | The browser released a successful response for A after switching to B. No clear amount appeared during the 2.5-second observation window.                |
+| Public view        | The ACL and SDK denied B access to A's rate. A explicitly decrypted that same handle. Switching back to B cleared the result. Disconnect left it hidden. |
+| Browser storage    | Three IndexedDB checks found no keys with the SDK's `zama:decrypt:` prefix.                                                                              |
+
+The hosted relayer returned three HTTP 400 responses with the label `validation_failed` and timestamp details. Each retry received HTTP 202 followed by HTTP 200, including the public-page request that previously timed out. The test used actual project signers and the hosted relayer. It simulated account-change events through an injected provider. It did not test a specific wallet extension or prove erasure of all browser memory.
