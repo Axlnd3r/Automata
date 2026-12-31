@@ -22,11 +22,8 @@ export async function handle(run: () => Promise<Response>): Promise<Response> {
     return await run();
   } catch (error) {
     if (error instanceof HttpError) return Response.json({ error: error.message }, { status: error.status });
-    const detail = error instanceof Error ? error.message : String(error);
-    return Response.json(
-      { error: `A backing service failed (${detail}). Try again in a moment.` },
-      { status: 502 },
-    );
+    // Upstash errors can include complete Redis commands, including registration data and nonces.
+    return Response.json({ error: "A backing service failed. Try again in a moment." }, { status: 502 });
   }
 }
 
