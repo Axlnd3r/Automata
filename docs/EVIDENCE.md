@@ -287,3 +287,9 @@ Local checks after the campaign 5 run used synthetic registrations. The browser 
 - The release passed 132 unit tests, type checking, lint, a 19-page build, the API and receipt recovery scenarios, and 103 offline browser checks.
 - A fresh Chrome session passed 25 checks on the final public URL. [Campaign 4](https://automata-one-blue.vercel.app/public/4) loaded. [Campaign 5](https://automata-one-blue.vercel.app/public/5) showed two promoters and epoch 1. Its activity feed returned the three expected public entries. The organizer view required a wallet.
 - An unsigned registration list returned HTTP 401. The nonce endpoint returned HTTP 400 without an address. All three API responses included `Cache-Control: no-store`. This public check used read-only calls and did not sign a permit, send a transaction or add registrations.
+
+## Production wallet checks, 31 December 2026
+
+The [live browser run](submission/WALLET.md#production-verification-on-31-december-2026) tested the public URL above using the real BSC testnet ACL and Zama relayer. The temporary account passed 6 checks and the promoters passed 37. Seven reads completed, four in campaign 4 and three in campaign 5. Five initial timestamp validation errors recovered on retry. No transactions were sent.
+
+The regression run passed 137 app tests, 34 Hardhat tests and 103 offline browser checks. Compilation, type checking, lint, the production build and local Redis scenarios passed. The [campaign 4 receipt](https://testnet.bscscan.com/tx/0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3) matched epoch 1 and was rejected for epoch 2. The app lockfile checks returned zero published npm findings. This is an internal verification of selected flows. A separate security review and extension-specific tests remain outstanding.

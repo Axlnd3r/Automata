@@ -62,13 +62,13 @@ The [Claim Inspector](reference/claim-audit/README.md) includes saved public evi
 | Part                                                          | State                                                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                     |
-| Web app (organizer, verifier, promoter, auditor, public view) | 132 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Web app (organizer, verifier, promoter, auditor, public view) | 137 unit tests pass. Four project wallets signed decryption permits in Chrome. |
 | Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).      |
 | Live demo URL                                                 | [Automata on BSC testnet](https://automata-one-blue.vercel.app)                |
 
 The [claim regression tests](docs/EVIDENCE.md#claim-results-30-december-2026) cover exact base units, zero-rate settlements, short budgets and missing receipt state. The [wallet isolation regression](docs/EVIDENCE.md#wallet-isolation-30-december-2026) runs 42 checks in Chrome with simulated wallet and relayer services.
 
-The [live wallet test](docs/submission/WALLET.md) passed [23 checks on campaign 4](docs/EVIDENCE.md#wallet-changes-on-bsc-testnet-31-december-2026) using the deployed vault and hosted Zama relayer. A test provider switched between the two project signers in one Chrome tab. The app kept a late response for A hidden from B and cleared the public decryption result on account change.
+The [production wallet test](docs/submission/WALLET.md#production-verification-on-31-december-2026) passed 43 checks on the deployed app using the hosted Zama relayer. An injected test provider switched between project signers in Chrome. Campaign 4 kept a late response for A hidden from B. Campaign 5 required a fresh click and relayer read at each step of A → B → A.
 
 In [campaign 5](docs/EVIDENCE.md#campaign-5), the organizer verified five mock signups stored in hosted Upstash and submitted one encrypted batch on BSC testnet. Both promoters decrypted their own pending counts through the hosted Zama relayer. The browser required another click after each wallet switch. The run ended before funding or claims. The [verifier guide](docs/submission/VERIFIER.md) distinguishes the live run from the isolated regression tests.
 
