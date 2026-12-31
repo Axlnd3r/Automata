@@ -21,7 +21,12 @@ export default function Home() {
             Why Automata?
           </Link>
         </div>
-        <div className="home-network telemetry">Chain 97&nbsp; / &nbsp;Zama FHE</div>
+        <div className="home-guide">
+          <Link href="/demo/practice" className="link">
+            How it works
+          </Link>
+          <span className="home-network telemetry">Chain 97&nbsp; / &nbsp;Zama FHE</span>
+        </div>
         <RoleLinks home />
       </div>
     </main>

@@ -1,0 +1,39 @@
+@media print {
+  body:has(.commission-guide) {
+    --color-bg: var(--color-bone-glow);
+    --color-fg: var(--color-midnight-carbon);
+    --color-line: #c6c2bc;
+    min-height: auto;
+    color-scheme: light;
+    print-color-adjust: exact;
+  }
+  body:has(.commission-guide) .site-header { padding: 0; }
+  body:has(.commission-guide) .wordmark { width: 192px; }
+  body:has(.commission-guide) .site-header > :not(.brand),
+  .commission-guide :is(.step-detail,.guide-tools,.mock-ledger,.guide-footer),
+  .commission-guide .guide-steps li::after,
+  .commission-guide .guide-steps button[aria-current] .telemetry::before { display: none; }
+  main.commission-guide:not(.landing) {
+    display: block;
+    padding: 24px 0 0;
+    font-size: 14px;
+  }
+  main.commission-guide:not(.landing) h1 { font-size: 32px; }
+  main.commission-guide:not(.landing) h1 + p { font-size: 14px; }
+  .commission-guide .guide-steps ol { grid-template-columns: 1fr; gap: 15px; margin: 22px 0; }
+  .commission-guide .guide-steps li {
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    gap: 20px;
+    align-items: center;
+    break-inside: avoid;
+  }
+  .commission-guide .guide-steps li button { padding: 0; gap: 0; font-size: 15px; }
+  .commission-guide .guide-steps li button > span { text-decoration: none; }
+  .commission-guide .guide-drawing { width: 86px; opacity: 1 !important; }
+  .commission-guide :is(.print-step,.print-result) { display: grid; gap: 4px; }
+  .commission-guide .print-step p:last-child { text-decoration: underline; text-underline-offset: 2px; }
+  .commission-guide .print-result { margin-top: 12px; break-inside: avoid; }
+  .printed-totals { display: grid; grid-template-columns: 1fr 1fr; margin-block: 6px; }
+  .printed-totals p { font-size: 30px; line-height: 1.13; letter-spacing: -.045em; }
+}

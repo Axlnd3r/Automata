@@ -118,7 +118,7 @@
   width: 29ch;
 }
 .intro > .link { margin-top: 4px; font-size: 16px; }
-.home-network { justify-self: center; }
+.home-guide { display: grid; gap: 12px; justify-items: center; }
 .home-links {
   flex-direction: column;
   align-items: end;
@@ -161,7 +161,7 @@
 }
 @media (min-width: 721px) and (max-width: 960px) {
   .artifact { left: 55%; width: min(70vw, 68svh); }
-  .home-network { justify-self: end; }
+  .home-guide { justify-self: end; }
   .intro h1 { font-size: 26px; }
   .home-links .role-task { display: none; }
 }
@@ -203,8 +203,11 @@
   .home-links { grid-row: 1; grid-column: 2; margin: 0 -8px -12px 0; }
   .home-links a { padding: 14px 8px; }
   .home-links .role-task { display: none; }
-  .home-network { grid-column: 1 / -1; justify-self: start; }
+  .home-guide { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
   .home-network::before { content: "BSC TESTNET  /  "; }
+}
+@media (max-width: 380px) {
+  .home-network::before { content: ""; }
 }
 @media (max-width: 420px) {
   .artifact { width: min(100vw, 100svh - 390px); min-width: 220px; }
