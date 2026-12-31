@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import type { Address } from "viem";
 import { CampaignSummary } from "@/components/CampaignSummary";
+import { ClaimInspector } from "@/components/ClaimInspector";
 import { PromoterValues } from "@/components/PromoterValues";
 import { RequireWallet } from "@/components/RequireWallet";
 import { useCampaign, useTokenDecimals } from "@/lib/campaign";
@@ -32,6 +33,7 @@ function Audit({ id, account }: { id: bigint; account: Address }) {
         Check: total funded minus total paid should equal the remaining budget, until the organizer withdraws what is
         left after the claim deadline.
       </p>
+      <ClaimInspector key={id} id={id} />
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">Promoters</h2>
         {campaign.auditorFull ? (

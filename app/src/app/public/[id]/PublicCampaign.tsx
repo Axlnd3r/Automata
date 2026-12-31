@@ -5,6 +5,7 @@ import { zeroAddress, type Hex } from "viem";
 import { AccessCheck, type CheckableValue } from "@/components/AccessCheck";
 import { ActivityList, useActivity } from "@/components/ActivityList";
 import { CampaignSummary } from "@/components/CampaignSummary";
+import { ClaimInspector } from "@/components/ClaimInspector";
 import { useCampaign, usePromoterHandles, useTokenDecimals } from "@/lib/campaign";
 import { describeError } from "@/lib/errors";
 import { parseCampaignId, shortHex, tokenFormatter } from "@/lib/format";
@@ -28,7 +29,12 @@ function Campaign({ id }: { id: bigint }) {
   const format = tokenFormatter(useTokenDecimals());
 
   if (notFound) return <p className="text-sm text-danger">Campaign #{id.toString()} does not exist.</p>;
-  if (error) return <p className="text-sm text-danger">{describeError(error, "Could not load the campaign.")}</p>;
+  if (error) return (
+    <>
+      <p className="text-sm text-danger">{describeError(error, "Could not load the campaign.")}</p>
+      <ClaimInspector key={id} id={id} />
+    </>
+  );
   if (isLoading || !campaign || !promoters) return <p className="text-sm text-muted">Loading campaign…</p>;
 
   const count = (v: bigint) => v.toString();
@@ -55,6 +61,7 @@ function Campaign({ id }: { id: bigint }) {
   return (
     <>
       <CampaignSummary campaign={campaign} promoterCount={promoters.length} />
+      <ClaimInspector key={id} id={id} />
 
       <section className="card text-sm">
         <h2 className="font-medium">Encrypted values as stored onchain</h2>
