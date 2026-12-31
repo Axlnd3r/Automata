@@ -60,13 +60,15 @@ The [Claim Inspector](reference/claim-audit/README.md) includes saved public evi
 | Part                                                          | State                                                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                     |
-| Web app (organizer, verifier, promoter, auditor, public view) | 104 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Web app (organizer, verifier, promoter, auditor, public view) | 106 unit tests pass. Four project wallets signed decryption permits in Chrome. |
 | Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).      |
 | Live demo URL                                                 | Not yet                                                                        |
 
 The [claim regression tests](docs/EVIDENCE.md#claim-results-30-december-2026) cover exact base units, zero-rate settlements, short budgets and missing receipt state. The [wallet isolation regression](docs/EVIDENCE.md#wallet-isolation-30-december-2026) runs 42 checks in Chrome with simulated wallet and relayer services.
 
 The [live wallet test](docs/submission/WALLET.md) passed [23 checks on campaign 4](docs/EVIDENCE.md#wallet-changes-on-bsc-testnet-31-december-2026) using the deployed vault and hosted Zama relayer. A test provider switched between the two project signers in one Chrome tab. The app kept a late response for A hidden from B and cleared the public decryption result on account change.
+
+The [verifier integration test](docs/submission/VERIFIER.md#testing-the-upstash-client) exercised the signed registration routes with the Upstash client, a local REST adapter and Redis 7. The [production build](docs/EVIDENCE.md#verifier-api-and-activity-log-31-december-2026) also checked 18 BSC testnet receipts through the activity API. Hosted Upstash still needs a dedicated test database.
 
 The mock tests compute in cleartext. On BSC testnet, promoter A claimed 6 cUSDCMock. The organizer and aggregate auditor each decrypted 20 funded, 6 paid and 14 remaining. A second campaign recorded all 20 promoters in one batch. The Chrome test used a third campaign and temporary local Redis. Promoter B claimed 3 cUSDCMock for one verified signup.
 

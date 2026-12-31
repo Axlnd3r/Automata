@@ -224,3 +224,19 @@ On the updated build a fresh unprivileged account received an explicit ACL and S
 | Browser storage    | Three IndexedDB checks found no keys with the SDK's `zama:decrypt:` prefix.                                                                              |
 
 The hosted relayer returned three HTTP 400 responses with the label `validation_failed` and timestamp details. Each retry received HTTP 202 followed by HTTP 200, including the public-page request that previously timed out. The test used actual project signers and the hosted relayer. It simulated account-change events through an injected provider. It did not test a specific wallet extension or prove erasure of all browser memory.
+
+## Verifier API and activity log, 31 December 2026
+
+Two [HTTP privacy tests](../app/src/lib/http.test.ts) failed before the fix. A simulated service failure caused the installed Upstash client to include a Redis command with a synthetic display name in the HTTP 502 response. Another response included the simulated RPC path. Both tests passed after the handler stopped returning unexpected service messages. Explicit validation errors keep their status and instructions. Vitest passed 106 tests and the production build generated 19 pages.
+
+The [signed API scenario](submission/VERIFIER.md#testing-the-upstash-client) passed with in-memory storage and again with the installed Upstash client, a loopback REST adapter and temporary Redis 7. Five registrations moved from pending to verified to batched. The API rejected unsigned and replayed requests, rejected a competing reservation and accepted an identical confirmation without a duplicate activity entry. The test verified removal of all seven temporary keys. The separate Lua tests passed with five and 1,000 registrations, including interrupted writes and concurrent confirmations. Campaign reads and receipts in the signed scenario were simulated. The hosted command stopped before connecting because the test database URL and token were unavailable.
+
+In a second run, the local Next.js production server used temporary Redis and the real BSC testnet RPC. Campaign 4 returned HTTP 401 without a signature, 403 for a signed request from an unrelated temporary account, 401 on nonce reuse and 409 for registration after the deadline. The activity API validated six documented transaction hashes per campaign and ignored one repeated batch per campaign. This reconstructed the log from public receipts. It did not recover the original registration IDs.
+
+| Campaign | BSC block | Receipts | Executor operations | Final handles |
+| -------: | --------: | -------: | ------------------: | ------------: |
+|        1 | 151608984 |        6 |                  55 |             9 |
+|        3 | 151608989 |        6 |                  47 |             6 |
+|        4 | 151608979 |        6 |                  60 |            12 |
+
+Chrome used the activity log and the documented hashes together. The 18 receipts are a subset of the 33 successful receipts checked against the deployment. The [campaign 4 batch](https://testnet.bscscan.com/tx/0x5c27515635d0f932185a2fd01a53564544e7372e7a586d31a5e6773379bf5ee3) matched the original calldata digest. At block 151607985 both public claim handles matched. Reads of claim block 148971961 still returned `missing trie node`. No new transaction was sent.

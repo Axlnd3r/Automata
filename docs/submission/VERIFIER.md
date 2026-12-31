@@ -44,6 +44,20 @@ node --env-file=app/.env.local app/test/verifier-receipt.mjs
 ```
 
 - The API test signs messages using an ephemeral key and executes the actual HTTP handlers with local RPC and storage doubles.
-- The Redis test exercises the same Lua compare-and-set through a dedicated ephemeral Unix socket with five and 1,000 registrations.
+- The Redis test exercises the same Lua compare-and-set through a dedicated ephemeral Unix socket with five and 1,000 registrations. It then runs the signed API scenario through the installed Upstash client and a loopback REST adapter.
 - The browser test interrupts epoch 3 after the mocked receipt, remounts the verifier twice, checks recovery with and without browser storage and verifies that no fourth transaction was requested.
 - The receipt test reads a historical BSC transaction, re-encodes the call and rejects an incorrect epoch. It does not submit a new transaction or retroactively establish which off-chain IDs were included.
+
+### Testing the Upstash client
+
+Use Node 24 from the repository root. The [API scenario](../../app/test/verifier-api.mjs) signs with an ephemeral verifier, calls the actual route handlers and simulates BSC campaign data, transactions and receipts. It checks five pending registrations, a single-use nonce, verification, competing reservations, confirmation after the deadline, repeated confirmation and a single public activity entry. No wallet or gas is needed.
+
+For a local run, use `node app/test/verifier-redis.mjs`. The adapter checks every command's key prefix. The test compares the Redis key count before and after the scenario.
+
+For a hosted run, use a dedicated Upstash test database. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the ignored `app/.env.local` or in the shell environment. Use the HTTPS REST endpoint and a write token. Keep both server-side. Run the following command.
+
+```sh
+node --env-file=app/.env.local app/test/verifier-api.mjs --hosted
+```
+
+The hosted command exits before the first write if the endpoint or token is missing. It never falls back to in-memory storage. The [test middleware](../../app/test/verifier-upstash.mjs) prefixes every key, including Lua and rate-limit keys, with a fresh `automata:test:<uuid>:` value. It prints that prefix, deletes only keys used by the run and verifies their removal. If the process is killed or connectivity is lost, check that exact prefix for leftover test data. A successful run validates storage with signed API calls. A browser run with an actual verifier wallet, hosted storage and a new BSC batch remains a separate check.
