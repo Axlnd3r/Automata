@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { checkCommissionGuide } from './commission-guide.mjs';
 
 const { chromium } = createRequire(resolve('tmp/verifier-tools/package.json'))('playwright-core');
 const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '0'], {
@@ -82,7 +83,8 @@ try {
     assert.deepEqual(size, [width, height]);
     assert(await reachable(slider));
     for (const name of routes) assert(await reachable(link(name)), name);
-    for (const name of ['Try demo', 'Create campaign', 'Why Automata?']) assert(await reachable(link(name)), name);
+    for (const name of ['Try demo', 'Create campaign', 'How it works', 'Why Automata?'])
+      assert(await reachable(link(name)), name);
     assert(await reachable(page.getByRole('button', { name: /Explore privacy/ })));
     pass('single-screen home and reachable controls at ' + width + 'x' + height);
   }
@@ -197,6 +199,10 @@ try {
   await action('Back').click();
   await heading('Register three times');
   pass('six self-guided wallet steps, correct roles, back, direct selection and restart');
+  await link('Automata').click();
+  await link('How it works').click();
+  await heading('How private commissions work');
+  await checkCommissionGuide(page, pass);
 
   await link('Why Automata?').click();
   await heading('What would winning fund?');
