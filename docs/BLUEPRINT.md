@@ -365,7 +365,9 @@ Sejak D-029, satu hash `reg:{campaignId}` juga menyimpan metadata khusus server.
 
 ### 8.2 Endpoint
 
-GET pendaftaran juga memulangkan reservasi aktif kepada verifier. POST `/api/registrations/reserve` memerlukan tanda tangan verifier dan memeriksa epoch berikutnya serta tenggat sebelum membuat reservasi. Tanda tangan untuk perubahan state mengikat jaringan, vault, kampanye, aksi, nonce, dan parameter permintaan. POST batch memeriksa pengirim, tujuan, event dan digest calldata. Pengulangan konfirmasi identik diterima.
+GET pendaftaran juga memulangkan reservasi aktif kepada verifier. POST `/api/registrations/reserve` memerlukan tanda tangan verifier dan memeriksa epoch berikutnya serta tenggat sebelum membuat reservasi. Semua pesan verifier mencantumkan jaringan, vault, kampanye, aksi, dan nonce. Perubahan state juga mengikat parameter permintaan. POST batch memeriksa pengirim, tujuan, event dan digest calldata. Pengulangan konfirmasi identik diterima.
+
+Semua respons handler API memakai `Cache-Control: no-store`. Klien membatasi panggilan API ke origin aplikasi dan menolak pengalihan. Saat sesi verifier berubah, batalkan permintaan yang tertunda, bersihkan cache sesi, dan minta tanda tangan baru. Tutup daftar lama jika server menjawab 401 atau 403.
 
 | Metode dan path                      | Otorisasi                 | Fungsi                                                                                    |
 | ------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------- |

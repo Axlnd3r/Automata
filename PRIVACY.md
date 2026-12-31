@@ -28,6 +28,10 @@ The public view in the app lets anyone pick an encrypted value and an address an
 
 The off-chain mock registrations (display name, referring promoter, time, status) are stored in Redis and returned only to the campaign verifier after a signed request.
 
+Each verifier signature names the chain, vault, campaign, action and a one-time nonce. Changes also bind the request details. The verifier tab closes the list on HTTP 401 or 403. Changing account, connector, chain or campaign, disconnecting, or leaving a cached route requires a new signature to view the list again. The app clears that session's query and mutation cache, including the referral counts passed to encryption. A wallet prompt or request already submitted may still complete. Check the reserved epoch and receipt before retrying.
+
+The app requests its API from the same origin and rejects redirects. API responses carry `Cache-Control: no-store`. Pages disallow framing and omit the referrer. These controls do not erase prior copies or prevent a verifier from keeping data they already received.
+
 ## Known leaks and mitigations
 
 | Leak                                                                    | Cause                                                        | Mitigation                                                                                                                                                               |

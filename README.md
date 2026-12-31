@@ -60,7 +60,7 @@ The [Claim Inspector](reference/claim-audit/README.md) includes saved public evi
 | Part                                                          | State                                                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Contract `CommissionVault`                                    | 26 Hardhat FHEVM mock tests pass (C1 to C21 and Q1 to Q5).                     |
-| Web app (organizer, verifier, promoter, auditor, public view) | 122 unit tests pass. Four project wallets signed decryption permits in Chrome. |
+| Web app (organizer, verifier, promoter, auditor, public view) | 132 unit tests pass. Four project wallets signed decryption permits in Chrome. |
 | Deployment to BSC testnet                                     | Deployed on chain 97. [Receipts and decrypted results](docs/EVIDENCE.md).      |
 | Live demo URL                                                 | Not yet                                                                        |
 
@@ -107,6 +107,8 @@ npm test && npm run typecheck && npm run lint && npm run build
 Set `NEXT_PUBLIC_VAULT_ADDRESS` to `0xa06dD56B57275B903ccF0d67146FE0209259D0ae` and use the token addresses above for `NEXT_PUBLIC_TOKEN_ADDRESS` and `NEXT_PUBLIC_UNDERLYING_ADDRESS`. The app uses the SDK's public BSC testnet RPC unless you set `NEXT_PUBLIC_BSC_RPC_URL`.
 
 Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the ignored `app/.env` for registrations and the activity log. The [server client](app/src/lib/redis.ts) reads these values on demand. Missing credentials return HTTP 503. Each IP has separate fixed windows of 10 registration attempts per 10 minutes, 30 nonce requests per minute and 30 activity submissions per minute. The deployment proxy must supply the client IP.
+
+Deploy the web app and its API together. [Verifier signatures](docs/submission/VERIFIER.md) now include the chain ID and vault address. Reload older tabs and sign a fresh request. If a batch was already submitted, check the receipt before retrying.
 
 ### Deploy and run the testnet checks
 

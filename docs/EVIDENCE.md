@@ -268,3 +268,13 @@ The three successful transactions cost **0.0001905961 tBNB** in total. No tokens
 - The server reserved the ordered selection before submission. The vault emitted `BatchRecorded(5, 1)`. The Redis epoch marker matched the transaction hash and calldata digest `0xa51923569baccae425faacb0486674867ad546f8fee275562bbd143fa19d3ab6`. All five records were batched in epoch 1. The UI disabled another send. Reconfirming the original receipt returned the same records, with three entries in the public activity log.
 - The synthetic test deliberately checked 3 pending referrals for A and 2 for B. Chrome switched A → B → A. Each view was locked until Reveal. All three values matched after separate one-day permits scoped to the vault and token. Two initial decryption POSTs returned HTTP 400. Both retries returned 202 followed by 200. The cause of those two responses was not classified.
 - At block 151630718 the ACL allowed each pending handle to its own promoter, the organizer and the vault. The other promoter had no permission. These are eight ACL reads. No wallet extension was tested.
+
+## Verifier privacy, 31 December 2026
+
+Local checks after the campaign 5 run used synthetic registrations. The browser tests used the installed React SDK hooks with simulated wallet, SDK services and RPC. No transaction was sent or hosted record changed. [Commands and setup](submission/VERIFIER.md#regression-commands).
+
+- Vitest passed 132 tests across 17 files. The 10 new tests first failed on the original code. They cover signed deployment details, API cache and redirect policy, and page headers.
+- Chrome passed 32 verifier privacy checks. Returning to a hidden route or changing connector required another signature. HTTP 401 and 403 closed the list. The test held the nonce, signature, list, verification, encryption, reservation and receipt at separate points while changing sessions. It checked that pending work stopped and the session cache dropped plaintext counts.
+- The existing wallet, claim and public decryption scripts passed 42, 25 and 4 checks. Receipt recovery took three simulated submissions across three epochs.
+- The signed API scenario passed with five signups in memory and through an isolated Redis instance. The local Redis checks covered 5 and 1,000 rows and removed all seven adapter test keys.
+- The production server on loopback returned the expected headers for three pages, a 400 response for a missing nonce address and a 401 response for an unsigned registration list.

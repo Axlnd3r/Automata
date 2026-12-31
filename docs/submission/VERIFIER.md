@@ -24,7 +24,7 @@ Use **Load registrations** after a refresh. A reserved epoch blocks ordinary sen
 
 If the wallet rejected the request or the transaction reverted, check its status before using **Retry reserved epoch**. A retry keeps the same epoch and the same ordered IDs. The browser may re-encrypt as the proof or roster changes. The server retains prior call digests in case a previous attempt confirms. Once the chain has recorded that epoch, only receipt recovery remains valid. A rejected or unknown send never automatically expires. Users should reconcile pending transactions before resending to avoid paying for an unnecessary revert.
 
-The server reads the current epoch and deadline before reservation. The verifier signs a message bound to the action, campaign, one-time nonce and a digest of the chain, vault, ordered IDs and relevant request fields. It also signs the wallet transaction separately. The server checks the sender, vault address, transaction and receipt block identity, event campaign and epoch, and the original calldata digest before finalizing. A retry with the same transaction and selection succeeds. Conflicting confirmations fail.
+The server reads the current epoch and deadline before reservation. Every verifier message names the chain, vault, campaign, action and one-time nonce. Mutations also include a digest of the chain, vault, ordered IDs and relevant request fields. The verifier signs the wallet transaction separately. The server checks the sender, vault address, transaction and receipt block identity, event campaign and epoch, and the original calldata digest before finalizing. A retry with the same transaction and selection succeeds. Conflicting confirmations fail.
 
 The application trusts the verifier's encrypted counts. Redis enforces the reservation for clients using these routes. The contract cannot see registration IDs. A direct call to the vault, an older client, loss of the entire Redis database or a chain reorganization can require independent reconciliation. Keep the database dedicated to this deployment. Before switching versions, finish or reconcile older in-flight batches using the original records and receipt hashes. The updated API cannot reconstruct a missing pre-upgrade reservation.
 
@@ -40,12 +40,16 @@ npm --prefix app run build
 node app/test/verifier-api.mjs
 node app/test/verifier-redis.mjs
 node app/test/verifier-epoch.mjs
+node app/test/verifier-privacy.mjs
+node app/test/verifier-headers.mjs
 node --env-file=app/.env.local app/test/verifier-receipt.mjs
 ```
 
 - The API test signs messages using an ephemeral key and executes the actual HTTP handlers with local RPC and storage doubles.
 - The Redis test exercises the same Lua compare-and-set through a dedicated ephemeral Unix socket with five and 1,000 registrations. It then runs the signed API scenario through the installed Upstash client and a loopback REST adapter.
 - The browser test interrupts epoch 3 after the mocked receipt, remounts the verifier twice, checks recovery with and without browser storage and verifies that no fourth transaction was requested.
+- The privacy test runs the verifier tab in Chrome with simulated wallet, API, RPC and SDK services. It checks that changing sessions stops pending work, that denied requests close the list and that the previous session's plaintext counts leave the mutation cache.
+- The header test starts the production build on loopback. It checks the home page, organizer, referral form and API error responses with dummy storage settings.
 - The receipt test reads a historical BSC transaction, re-encodes the call and rejects an incorrect epoch. It does not submit a new transaction or retroactively establish which off-chain IDs were included.
 
 ### Testing the Upstash client
